@@ -694,7 +694,7 @@
     .td-foot button,.td-ft button{flex:1;min-height:36px;padding:4px 8px;border:2px solid var(--px-edge-soft);box-shadow:0 3px 0 var(--px-edge-soft);background:var(--sage-page);font-family:var(--px-font);font-size:12px;white-space:nowrap}
     .td-foot button:active,.td-ft button:active{transform:translateY(3px);box-shadow:none}
     /* 元に戻す：画面の外に隠れないように、いつも下に見せる */
-    #undoBar{position:sticky;bottom:6px;z-index:31;background:var(--sage-accent-wash);border:2px solid var(--px-edge-soft);min-height:34px}
+    #undoBar{position:sticky;bottom:calc(6px + var(--td-dock,0px));z-index:31;background:var(--sage-accent-wash);border:2px solid var(--px-edge-soft);min-height:34px}
     #undoBar button{min-height:28px;padding:0 6px;border:0;color:var(--accent-text)}
     /* 画面の上に重ねるもの（めんだこ・キラキラ・下から出る画面） */
     .td-layer{position:fixed;inset:0;z-index:40;pointer-events:none}
@@ -724,7 +724,25 @@
     .td-ft{flex:none;display:flex;gap:8px;padding:6px 14px max(14px,env(safe-area-inset-bottom))}
     .td-ft button{min-height:40px;font-size:14px}
     .td-ft .main{border-color:var(--px-edge);box-shadow:0 3px 0 var(--px-edge);background:var(--sage-accent);color:var(--on-accent)}
-    @media (prefers-reduced-motion:reduce){.td-face,.td-item.fresh .td-face,.td-md img,.td-sheet{animation:none;transition:none}}
+    /* スマホ：下のボタンと、下からひょこっと出る入力欄（パソコンは上の入力欄のまま） */
+    .td-touch #tdAdd{display:none}
+    .td-fab,.td-box{position:absolute;left:0;right:0;max-width:440px;margin:0 auto;pointer-events:auto}
+    .dashboard-shell .td-fab{bottom:max(12px,env(safe-area-inset-bottom));width:calc(100% - 28px);min-height:46px;border:2px solid var(--px-edge);box-shadow:0 3px 0 var(--px-edge);background:var(--sage-accent);color:var(--on-accent);font-family:var(--px-font);font-size:15px}
+    .dashboard-shell .td-fab:active{transform:translateY(3px);box-shadow:none}
+    .td-box{bottom:0;padding:10px 12px max(12px,env(safe-area-inset-bottom));border:2px solid var(--px-edge);border-bottom:0;background:var(--sage-page);color:var(--sage-ink);animation:tdPop .22s steps(5)}
+    @keyframes tdPop{from{transform:translateY(100%)}}
+    .td-box div{display:flex;align-items:center;gap:7px}
+    .td-box div+div{margin-top:8px}
+    .td-box input,.td-box select{flex:1;min-width:0;height:42px;padding:0 9px;border:2px solid var(--px-edge-soft);background:var(--sage-page);color:var(--sage-ink);font-size:max(13px,calc(16px/var(--z,1)))}
+    .td-box select{height:38px;background:var(--sage-soft);text-overflow:ellipsis}
+    .td-box button{flex:none;min-height:38px;padding:0 11px;border:2px solid var(--px-edge-soft);background:var(--sage-page);font-family:var(--px-font);font-size:13px}
+    .td-box .main{min-width:62px;min-height:42px;border-color:var(--px-edge);background:var(--sage-accent);color:var(--on-accent);font-size:14px}
+    .td-box button[aria-pressed="true"]{border-color:var(--px-edge);background:var(--sage-accent);color:var(--on-accent)}
+    .td-box .x{width:38px;padding:0;border:0;color:var(--sage-muted);font-size:19px}
+    .td-more{margin-top:6px}
+    .td-more summary{min-height:36px;padding-top:9px;color:var(--sage-muted);font-family:var(--px-font);font-size:12px;cursor:pointer}
+    .td-wide{width:100%;min-height:40px;margin:8px 0 4px;border:2px solid var(--px-edge-soft);box-shadow:0 3px 0 var(--px-edge-soft);font-family:var(--px-font);font-size:13px}
+    @media (prefers-reduced-motion:reduce){.td-box,.td-face,.td-item.fresh .td-face,.td-md img,.td-sheet{animation:none;transition:none}}
 </style>
 </head>
 <body class="app-body flex flex-col items-center justify-start p-3 text-[#37352f]">
@@ -974,6 +992,8 @@
     <!-- 画面の上に重ねるもの：めんだこの応援と、下から出る画面 -->
     <div id="tdLayer" class="td-layer">
       <div id="tdMd" class="td-md hidden" role="status"></div>
+      <button id="tdFab" class="td-fab hidden" data-act="tdbox">＋ やることを足す</button>
+      <form id="tdBox" class="td-box hidden" aria-label="やることを足す"><div><input id="tdInput" type="text" aria-label="やることの名前" placeholder="なにをする？" enterkeyhint="done" autocomplete="off"><button type="submit" class="main">足す</button></div><div><select id="tdWhere" aria-label="足す所"></select><button type="button" id="tdBoxPin" data-act="tdboxpin" aria-pressed="false">ピン</button><button type="button" class="x" data-act="tdboxclose" aria-label="閉じる">×</button></div></form>
       <div id="tdShade" class="td-shade hidden" data-act="tdclose"></div>
       <div id="tdSheet" class="td-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="tdTitle"><header><i></i><span id="tdTitle"></span></header><div id="tdBody" class="td-body"></div><div class="td-ft"><button data-act="tdclose">やめる</button><button data-act="tdok" id="tdOk" class="main"></button></div></div>
     </div>
@@ -1443,6 +1463,7 @@ function renderAcc() {
     $('acc-' + k).classList.toggle('bg-white/45', !on);
     $('acc-' + k).setAttribute('aria-expanded', on);
   });
+  tdDock();
 }
 
 const healthClock = ms => { const d = new Date(ms); return `${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -1666,18 +1687,64 @@ function commitEdit(key, val) {
   if (x && val) x.text = val;
   saveMemo();
 }
+function tdAdd(text, parent, pin) {
+  let n;
+  if (parent) { n = normalizeItems([{ text: '', children: [{ text, createdAt: Date.now() }] }])[0].children[0]; parent.children.push(n); }
+  else {
+    n = normalizeItems([{ text, createdAt: Date.now() }])[0];
+    if (pin) n.pinned = true;
+    if (cfg.addTop) items.unshift(n); else items.push(n);
+  }
+  td.swiped = null; tdShowNew(n.id); tdCheer('add');
+}
 function addParent() {
   const i = $('itemInput'), t = i.value.trim();
   if (!t) return;
-  const n = normalizeItems([{ text: t, createdAt: Date.now() }])[0];
-  if (cfg.addTop) items.unshift(n); else items.push(n);
-  i.value = ''; td.swiped = null; tdShowNew(n.id); tdCheer('add');
+  i.value = ''; tdAdd(t);
+}
+// ----- スマホの入力欄（下のボタンを押すと、ひょこっと出る） -----
+const tdTouch = matchMedia('(pointer: coarse)');   // 指で使う端末かどうか
+const tdBoxOpen = () => !$('tdBox').classList.contains('hidden');
+function tdOpenBox(id) {
+  const w = $('tdWhere');
+  w.innerHTML = '<option value="">ひとつの予定として</option>' + tdOpenList().map(p => `<option value="${esc(p.id)}">「${esc(p.text)}」のサブ予定</option>`).join('');
+  w.value = id || ''; $('tdBoxPin').classList.toggle('hidden', !!id);
+  $('tdBox').classList.remove('hidden'); tdDock();
+  $('tdInput').focus({ preventScroll: true });
+}
+function tdCloseBox() {   // 書きかけの文字は残しておく
+  if (!tdBoxOpen()) return;
+  $('tdBox').classList.add('hidden'); $('tdInput').blur(); tdDock();
+}
+function tdBoxSubmit() {
+  const i = $('tdInput'), t = i.value.trim(), pin = $('tdBoxPin'), p = $('tdWhere').value ? tdFind($('tdWhere').value)[0] : null;
+  if (t) {
+    i.value = ''; tdAdd(t, p, pin.getAttribute('aria-pressed') === 'true' && !p); pin.setAttribute('aria-pressed', 'false');
+    // 今足した予定も「足す所」で選べるようにする
+    const keep = $('tdWhere').value; tdOpenBox(keep);
+  } else i.focus({ preventScroll: true });
+}
+function tdDock() {   // 下のボタンを出すか決めて、リストや「元に戻す」がかくれない高さをあける
+  const L = $('memoList'), card = $('dashCard'), touch = tdTouch.matches, shown = !!L.offsetParent && td.tab === 'open';
+  card.classList.toggle('td-touch', touch);
+  if (tdBoxOpen() && (!shown || !touch)) $('tdBox').classList.add('hidden');
+  const box = tdBoxOpen(), r = $('accBody-memo').getBoundingClientRect(), k = tdRectScale();
+  const fab = touch && shown && !box && !tdSheetOpen() && r.top * k < innerHeight - 90 && r.bottom * k > 0;
+  $('tdFab').classList.toggle('hidden', !fab);
+  const v = window.visualViewport, z = tdZoom(), low = box && v && v.scale <= 1.01 ? Math.max(0, innerHeight - v.height - v.offsetTop) / z : 0;   // キーボードの高さ
+  $('tdBox').style.bottom = low + 'px';
+  const h = box ? $('tdBox').offsetHeight + low : fab ? 64 : 0;
+  card.style.setProperty('--td-dock', h + 'px');
+  $('accBody-memo').style.paddingBottom = touch && shown ? Math.max(h, 64) + 8 + 'px' : '';
 }
 function tdShowNew(id) {   // 足した予定まで動いて、ふわっと色をつける（下に出るめんだこに隠れない高さに）
   td.fresh = id; saveMemo(); td.fresh = null;
   const el = tdEl(id), tf = $('timerFocus');
   if (!el) return;
-  el.style.scrollMarginTop = (getComputedStyle(tf).position === 'sticky' ? tf.offsetHeight : 0) + 10 + 'px'; el.style.scrollMarginBottom = '66px';
+  el.style.scrollMarginTop = (getComputedStyle(tf).position === 'sticky' ? tf.offsetHeight : 0) + 10 + 'px'; tdDock();
+  // 下に出るもの（入力欄とめんだこ）に隠れない高さ。リストの枠が画面からはみ出している分も足す
+  const over = Math.max(0, $('mainScroll').getBoundingClientRect().bottom * tdRectScale() - innerHeight) / tdZoom();
+  el.style.scrollMarginBottom = 66 + (parseFloat($('dashCard').style.getPropertyValue('--td-dock')) || 0) + (tdBoxOpen() ? over : 0) + 'px';
   el.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
 }
 const tdEl = id => [...document.querySelectorAll('#memoList .td-item')].find(e => e.dataset.id === id);
@@ -1694,7 +1761,7 @@ const tdRectScale = () => innerWidth / ($('tdLayer').getBoundingClientRect().wid
 function tdCheer(kind) {
   const m = $('tdMd'), z = tdZoom(), k = tdRectScale(), say = TD_SAY[kind];
   const bar = $('undoBar').getBoundingClientRect().top * k, right = innerWidth - $('dashCard').getBoundingClientRect().right * k;
-  m.style.bottom = Math.max(8, innerHeight - bar + 8) / z + 'px'; m.style.right = Math.max(0, right) / z + 10 + 'px';
+  m.style.bottom = Math.max(8, innerHeight - bar + 8, (parseFloat($('dashCard').style.getPropertyValue('--td-dock')) || 0) * z + 6) / z + 'px'; m.style.right = Math.max(0, right) / z + 10 + 'px';
   m.innerHTML = `<b>${say[Math.floor(Math.random() * say.length)]}</b><img src="${mendakoImg(kind === 'done' ? 3 : MENDAKO_FACES.omega, 3)}" alt="めんだこ">`;
   m.classList.remove('hidden');
   clearTimeout(td.mdTimer); td.mdTimer = setTimeout(() => m.classList.add('hidden'), 3500);
@@ -1713,12 +1780,13 @@ function tdSparkle(el) {
 // ----- 下から出る画面 -----
 const tdSheetOpen = () => !$('tdSheet').classList.contains('hidden');
 function tdSheet(title, body, okText, onOk) {
+  tdCloseBox();
   td.back = document.activeElement; td.onOk = onOk;
   $('tdTitle').textContent = title; $('tdBody').innerHTML = body; $('tdBody').scrollTop = 0; $('tdOk').textContent = okText;
   $('tdSheet').style.transform = '';
   $('tdShade').classList.remove('hidden'); $('tdSheet').classList.remove('hidden'); $('tdMd').classList.add('hidden');
   [...$('dashCard').children].forEach(e => { if (e !== $('tdLayer')) e.inert = true; });   // 後ろの画面は押せないように
-  tdFitSheet(); $('tdOk').focus({ preventScroll: true });
+  tdDock(); tdFitSheet(); $('tdOk').focus({ preventScroll: true });
 }
 function tdCloseSheet() {
   if (!tdSheetOpen()) return;
@@ -1728,6 +1796,7 @@ function tdCloseSheet() {
   $('tdShade').classList.add('hidden'); $('tdSheet').classList.add('hidden');
   [...$('dashCard').children].forEach(e => { e.inert = false; });
   if (td.back && td.back.isConnected) td.back.focus({ preventScroll: true });
+  tdDock();
 }
 function tdFitSheet() {   // iPhoneのキーボードが出ても、かくれないように持ち上げる
   const v = window.visualViewport, z = tdZoom(), s = $('tdSheet');
@@ -1748,8 +1817,8 @@ function tdReport(id, rid) {
   tdSheet(r ? '報告を編集' : '進捗を報告', `<div>${esc(p.text)}</div>
     <span class="cap">どのくらい進んだ？</span><div id="tdStars" class="td-stars"></div>
     <span class="cap">気分</span><div id="tdMoods" class="mc-mood-row"></div>
-    <label class="cap" for="tdMemo">ひとこと</label><textarea id="tdMemo" rows="3">${esc(v.memo)}</textarea>
-    <label class="cap" for="tdAt">日時</label><input id="tdAt" type="datetime-local" value="${toLocalInput(r ? r.at : Date.now())}">
+    <label class="cap" for="tdMemo">ひとこと</label><textarea id="tdMemo" rows="2">${esc(v.memo)}</textarea>
+    <details class="td-more"><summary>日時：${fmtDT(r ? r.at : Date.now())}（変える）</summary><input id="tdAt" type="datetime-local" aria-label="日時" value="${toLocalInput(r ? r.at : Date.now())}"></details>
     <p id="tdWarn" class="td-warn" role="alert"></p>`, '残す', () => {
     const f = td.form, memo = $('tdMemo').value.trim(), t = new Date($('tdAt').value).getTime();
     if (!f.star && !f.mood && !memo) { $('tdWarn').textContent = '星・気分・ひとことの、どれか1つを入れてください'; return false; }
@@ -1774,17 +1843,14 @@ function tdMoodRecord(at, emoji) {
 function tdEdit(id) {
   const [x, p] = tdFind(id);
   if (!x) return;
-  tdSheet('予定を編集', `<label class="cap" for="tdName">名前</label><textarea id="tdName" rows="2">${esc(x.text)}</textarea>${p ? '' : `
-    <label class="cap" for="tdKid">サブ予定を足す</label><input id="tdKid" type="text" placeholder="なければ空のままで">
-    <label class="td-pin"><input id="tdPin" type="checkbox" ${x.pinned ? 'checked' : ''}> 一番上にピン留めする</label>`}`, '保存', () => {
+  tdSheet('予定を編集', `<label class="cap" for="tdName">名前</label><textarea id="tdName" rows="2">${esc(x.text)}</textarea>${p ? '' : `${tdTouch.matches ? '' : '<label class="cap" for="tdKid">サブ予定を足す</label><input id="tdKid" type="text" placeholder="なければ空のままで">'}
+    <label class="td-pin"><input id="tdPin" type="checkbox" ${x.pinned ? 'checked' : ''}> 一番上にピン留めする</label>${tdTouch.matches ? `<button type="button" class="td-wide" data-act="tdkidbox" data-a="${esc(x.id)}">＋ サブ予定を足す</button>` : ''}`}`, '保存', () => {
     x.text = $('tdName').value.trim() || x.text;
     td.swiped = null;
     if (p) return saveMemo();
     if ($('tdPin').checked) x.pinned = true; else delete x.pinned;
-    const t = $('tdKid').value.trim();
-    if (!t) return saveMemo();
-    const k = normalizeItems([{ text: '', children: [{ text: t, createdAt: Date.now() }] }])[0].children[0];
-    x.children.push(k); tdShowNew(k.id);
+    const t = $('tdKid') ? $('tdKid').value.trim() : '';
+    if (t) tdAdd(t, x); else saveMemo();
   });
 }
 function tdSetDone(x, on) { x.completed = on; x.completedAt = on ? Date.now() : null; if (!on) x.archived = false; }
@@ -1870,7 +1936,7 @@ function setupTodo() {
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (tdSheetOpen()) tdCloseSheet(); else if (td.swiped) { td.swiped = null; renderMemo(); }
+    if (tdSheetOpen()) tdCloseSheet(); else if (tdBoxOpen()) tdCloseBox(); else if (td.swiped) { td.swiped = null; renderMemo(); }
   });
   // 下から出る画面：上のつまみを下に払うと閉じる
   const s = $('tdSheet'), h = s.querySelector('header'); let y0 = null;
@@ -1878,7 +1944,18 @@ function setupTodo() {
   h.addEventListener('pointermove', e => { if (y0 !== null) s.style.transform = `translateY(${Math.max(0, e.clientY - y0) / tdZoom()}px)`; });
   h.addEventListener('pointerup', e => { const far = y0 !== null && e.clientY - y0 > 70; y0 = null; s.style.transform = ''; if (far) tdCloseSheet(); });
   h.addEventListener('pointercancel', () => { y0 = null; s.style.transform = ''; });
-  if (window.visualViewport) ['resize', 'scroll'].forEach(t => visualViewport.addEventListener(t, tdFitSheet));
+  if (window.visualViewport) ['resize', 'scroll'].forEach(t => visualViewport.addEventListener(t, () => { tdFitSheet(); tdDock(); }));
+  // 下からひょこっと出る入力欄
+  const bx = $('tdBox');
+  bx.addEventListener('submit', e => { e.preventDefault(); tdBoxSubmit(); });
+  bx.querySelector('.main').addEventListener('pointerdown', e => e.preventDefault());   // 押してもキーボードを閉じない
+  $('tdWhere').addEventListener('change', () => { $('tdBoxPin').classList.toggle('hidden', !!$('tdWhere').value); $('tdInput').focus({ preventScroll: true }); });
+  document.addEventListener('click', e => { if (tdBoxOpen() && e.isTrusted && !e.target.closest('.td-layer,#undoBar')) tdCloseBox(); }, true);
+  let raf = 0;
+  const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; tdDock(); }); };
+  main.addEventListener('scroll', later, { passive: true });
+  ['scroll', 'resize'].forEach(t => window.addEventListener(t, later, { passive: true }));
+  tdTouch.addEventListener('change', later);
 }
 async function copyAllLogs() {
   const ts = todayStr();
@@ -1992,7 +2069,7 @@ function clearExpired() {
 let curView = 'timer';
 function showMain(view) {
   const main=$('mainScroll'), timer=$('content-timer'), todo=$('content-todo'), isMain=view==='timer'||view==='todo', isMemo=view==='memo';
-  curView=view;
+  curView=view; requestAnimationFrame(tdDock);
   main.classList.toggle('hidden',isMemo); $('memoView').classList.toggle('hidden',!isMemo);
   timer.classList.toggle('hidden',!isMain); $('timerFocus').classList.toggle('hidden',!isMain); todo.classList.toggle('hidden',!isMain);
   $('content-set').classList.toggle('hidden',view!=='set'); $('content-rec').classList.toggle('hidden',view!=='rec'); $('content-close').classList.toggle('hidden',view!=='close');
@@ -2048,6 +2125,10 @@ const actions = {
   tdmove: () => withUndo('完了済へ移しました', ['items'], () => { items.forEach(p => { if (p.completed) p.archived = true; }); td.swiped = null; saveMemo(); }),
   tdpurge: () => tdSheet('完了済をすべて消す', `<p>完了済の${tdDoneList().length}件と、その報告を消します。</p>`, '消す', () => withUndo('完了済を消しました', ['items'], () => { items = items.filter(p => !p.archived); saveMemo(); })),
   clearAll: () => withUndo('未達成の予定をすべて削除しました', ['items'], () => { items = items.filter(p => p.archived); td.swiped = null; saveMemo(); }),
+  tdbox: () => tdOpenBox(),
+  tdboxclose: () => tdCloseBox(),
+  tdboxpin: (a, b, el) => { el.setAttribute('aria-pressed', el.getAttribute('aria-pressed') !== 'true'); $('tdInput').focus({ preventScroll: true }); },
+  tdkidbox: a => { if (td.onOk) td.onOk(); tdCloseSheet(); tdOpenBox(a); },   // 直した名前を保存してから、入力欄を出す
   tdstar: a => { td.form.star = td.form.star === +a ? 0 : +a; tdReportForm(); },
   tdmood: a => { td.form.mood = td.form.mood === a ? '' : a; tdReportForm(); },
   tdclose: () => tdCloseSheet(),

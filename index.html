@@ -653,6 +653,78 @@
     .skin-btn{flex:1;min-height:40px;padding:4px 8px;background:var(--sage-soft);color:var(--sage-ink);font-size:14px}
     .skin-btn.on{background:var(--sage-accent)}
     .skin-btn i{display:inline-block;width:10px;height:10px;margin-right:6px;border:2px solid var(--px-edge);vertical-align:-1px}
+
+    /* ---------- やること（報告・完了済・並べかえ・スワイプ・下から出る画面） ---------- */
+    .td-tabs{display:flex;gap:6px;margin-bottom:3px}
+    .td-tabs button{flex:1;min-height:36px;border:2px solid var(--px-edge-soft);color:var(--sage-muted);font-family:var(--px-font);font-size:13px}
+    .td-tabs button.on{border-color:var(--px-edge);box-shadow:0 3px 0 var(--px-edge);background:var(--sage-soft);color:var(--sage-ink)}
+    .td-list{position:relative;display:flex;flex-direction:column;gap:6px}
+    .td-item{position:relative;overflow:hidden;background:var(--sage-soft)}
+    .td-face{position:relative;z-index:1;display:flex;align-items:center;gap:6px;min-height:42px;padding:3px 2px 3px 8px;background:var(--sage-soft);font-size:13px;touch-action:pan-y;transition:transform .16s;user-select:none;-webkit-user-select:none}
+    .td-item.pinned .td-face{box-shadow:inset 4px 0 0 var(--sage-accent)}
+    .td-kid{margin-left:18px}
+    .td-kid .td-face{min-height:38px;font-size:12px}
+    .td-check{flex:none;display:grid;place-items:center;width:28px;height:36px;margin-left:-5px;cursor:pointer}
+    .td-text{flex:1;min-width:0;padding:2px 0;overflow-wrap:anywhere;line-height:1.45}
+    .td-text small{display:block;color:var(--sage-muted);font-size:11px}
+    .td-item.done .td-text{color:var(--sage-muted)}
+    .td-item.done:not(.fin) .td-text{text-decoration:line-through}
+    .td-face input[data-commit]{flex:1;min-width:0;padding:4px 6px;border:2px solid var(--px-edge);background:var(--sage-page);user-select:text;-webkit-user-select:text}
+    .td-repbtn{flex:none;min-height:34px;padding:0 6px;border:0;color:var(--accent-text);font-size:12px;white-space:nowrap}
+    .td-grip{flex:none;width:30px;height:38px;padding:0;border:0;color:var(--sage-muted);font-size:15px;letter-spacing:-3px;touch-action:none;cursor:grab}
+    .td-acts{position:absolute;inset:0 0 0 auto;display:flex;visibility:hidden}
+    .td-item.open .td-acts{visibility:visible}
+    .td-acts button{width:52px;padding:0;border:0;border-left:2px solid var(--sage-page);background:var(--sage-accent-wash);font-family:var(--px-font);font-size:13px}
+    .td-acts .rep{background:var(--sage-accent);color:var(--on-accent)}
+    .td-acts .del{background:var(--px-edge);color:var(--sage-page)}
+    .td-mini{display:none;flex:none;gap:3px}
+    .td-mini button,.td-reps button{min-height:26px;padding:0 6px;border:2px solid var(--px-edge-soft);background:var(--sage-page);font-size:11px}
+    @media (hover:hover) and (pointer:fine){.td-mini{display:flex}}   /* パソコンでは小さなボタンも並べる */
+    .td-reps{margin-top:-6px;padding:0 8px 6px 30px;background:var(--sage-soft);font-size:12px}
+    .td-reps>div{padding:7px 0;border-top:2px dotted var(--px-edge-soft)}
+    .td-reps p{margin:2px 0 4px;white-space:pre-wrap;overflow-wrap:anywhere}
+    .td-reps small{margin-right:4px;color:var(--sage-muted);font-size:11px}
+    .td-reps em{margin-left:4px;font-style:normal;color:var(--accent-text)}
+    .td-reps button{min-height:30px;margin-right:5px;padding:0 9px}
+    .td-item.drag{opacity:.45}
+    .td-bar{position:absolute;left:0;right:0;z-index:5;height:4px;margin-top:-5px;background:var(--accent-text);pointer-events:none}
+    .td-item.fresh .td-face{animation:tdFresh 1.8s}
+    @keyframes tdFresh{0%,45%{background:var(--sage-accent);color:var(--on-accent)}}
+    .td-foot{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px}
+    .td-foot button,.td-ft button{flex:1;min-height:36px;padding:4px 8px;border:2px solid var(--px-edge-soft);box-shadow:0 3px 0 var(--px-edge-soft);background:var(--sage-page);font-family:var(--px-font);font-size:12px;white-space:nowrap}
+    .td-foot button:active,.td-ft button:active{transform:translateY(3px);box-shadow:none}
+    /* 元に戻す：画面の外に隠れないように、いつも下に見せる */
+    #undoBar{position:sticky;bottom:6px;z-index:31;background:var(--sage-accent-wash);border:2px solid var(--px-edge-soft);min-height:34px}
+    #undoBar button{min-height:28px;padding:0 6px;border:0;color:var(--accent-text)}
+    /* 画面の上に重ねるもの（めんだこ・キラキラ・下から出る画面） */
+    .td-layer{position:fixed;inset:0;z-index:40;pointer-events:none}
+    .td-md{position:absolute;display:flex;align-items:center;gap:11px}
+    .td-md b{position:relative;padding:3px 9px;border:2px solid #8a6e68;background:#fffaf2;color:#5b4743;font-family:var(--px-font);font-weight:400;font-size:13px;box-shadow:2px 2px 0 rgba(138,110,104,.35)}
+    .td-md b::after{content:'';position:absolute;right:-7px;top:50%;width:5px;height:5px;background:#8a6e68}
+    .dark .td-md b{border-color:#fff;background:#1d2b55;color:#fff}
+    .dark .td-md b::after{background:#fff}
+    .td-md img{width:51px;height:36px;image-rendering:pixelated;animation:tdHop .5s steps(4) 2}
+    @keyframes tdHop{50%{transform:translateY(-6px)}}
+    .td-spark{position:absolute;width:15px;height:15px;animation:tdSpark .8s steps(8) forwards}
+    .td-spark::before,.td-spark::after{content:'';position:absolute;background:var(--c)}
+    .td-spark::before{inset:0 6px}
+    .td-spark::after{inset:6px 0}
+    @keyframes tdSpark{to{transform:translate(var(--x),var(--y)) scale(.35);opacity:0}}
+    .td-shade{position:absolute;inset:0;background:rgba(30,20,30,.45);pointer-events:auto}
+    .td-sheet{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;max-width:440px;max-height:90%;margin:0 auto;border:2px solid var(--px-edge);border-bottom:0;background:var(--sage-page);color:var(--sage-ink);font-size:13px;pointer-events:auto;animation:tdUp .2s}
+    @keyframes tdUp{from{transform:translateY(100%)}}
+    .td-sheet header{flex:none;padding:8px 14px 5px;text-align:center;font-family:var(--px-font);font-size:15px;touch-action:none;cursor:grab}
+    .td-sheet header i{display:block;width:44px;height:4px;margin:0 auto 7px;background:var(--px-edge-soft)}
+    .td-body{flex:1 1 auto;min-height:0;padding:2px 14px 8px;overflow-y:auto;overscroll-behavior:contain}
+    .td-body .cap{display:block;margin:8px 0 3px;color:var(--sage-muted);font-family:var(--px-font);font-size:12px}
+    .td-body input:not([type="checkbox"]),.td-body textarea{display:block;width:100%;min-width:0;min-height:38px;padding:6px 8px;border:2px solid var(--px-edge-soft);background:var(--sage-page);font-size:max(13px,calc(16px/var(--z,1)));resize:none}
+    .td-pin{display:flex;align-items:center;gap:8px;min-height:40px;margin-top:4px}
+    .td-stars button{width:42px;height:38px;padding:0;border:0;color:var(--accent-text);font-size:24px;line-height:1}
+    .td-warn{min-height:1.4em;margin:4px 0 0;color:var(--accent-text);font-size:12px}
+    .td-ft{flex:none;display:flex;gap:8px;padding:6px 14px max(14px,env(safe-area-inset-bottom))}
+    .td-ft button{min-height:40px;font-size:14px}
+    .td-ft .main{border-color:var(--px-edge);box-shadow:0 3px 0 var(--px-edge);background:var(--sage-accent);color:var(--on-accent)}
+    @media (prefers-reduced-motion:reduce){.td-face,.td-item.fresh .td-face,.td-md img,.td-sheet{animation:none;transition:none}}
 </style>
 </head>
 <body class="app-body flex flex-col items-center justify-start p-3 text-[#37352f]">
@@ -762,9 +834,10 @@
         <section>
           <button data-act="acc" data-a="memo" id="acc-memo" aria-expanded="false" class="w-full flex justify-between items-center py-1.5 px-2 rounded-lg border border-black/5 text-[11px]"><span class="font-semibold text-gray-700">やること</span><span id="accSum-memo" class="text-[10px] text-gray-600"></span></button>
           <div id="accBody-memo" class="hidden flex flex-col gap-1.5 pt-1.5">
-            <div class="flex gap-1"><input type="text" id="itemInput" data-enter="addParent" aria-label="やることの名前" placeholder="やることを追加" class="flex-1 min-w-0 text-[11px] bg-white/60 border border-black/12 rounded-lg px-2 py-1 outline-none"><button data-act="addParent" class="text-[11px] px-2.5 py-1 border border-black/15 rounded-lg bg-white/75 hover:bg-white/95 font-medium">追加</button></div>
-            <div id="memoList" class="flex flex-col gap-1"></div>
-            <div class="flex justify-between pt-2 border-t border-black/5 gap-1"><button data-act="copylog" class="text-[10px] px-2 py-1 border border-black/15 rounded bg-white/75 hover:bg-white">ログコピー</button><button data-act="clearDone" class="text-[10px] px-2 py-1 border border-black/15 rounded bg-white/75 hover:bg-white">完了削除</button><button data-act="clearAll" class="text-[10px] px-2 py-1 border border-black/15 rounded bg-white/75 hover:bg-white">すべて削除</button></div>
+            <div id="tdTabs" class="td-tabs" role="group" aria-label="表示する予定"></div>
+            <div id="tdAdd" class="flex gap-1"><input type="text" id="itemInput" data-enter="addParent" aria-label="やることの名前" placeholder="やることを追加" class="flex-1 min-w-0 text-[11px] bg-white/60 border border-black/12 rounded-lg px-2 py-1 outline-none"><button data-act="addParent" class="text-[11px] px-2.5 py-1 border border-black/15 rounded-lg bg-white/75 hover:bg-white/95 font-medium">追加</button></div>
+            <div id="memoList" class="td-list"></div>
+            <div id="tdFoot" class="td-foot"></div>
           </div>
         </section>
       </div>
@@ -781,6 +854,7 @@
         </section>
         <section class="flex flex-col gap-1.5"><span class="font-semibold">着せ替え</span><div class="skin-row" role="group" aria-label="着せ替え"><button data-act="skin" data-a="mendako" class="skin-btn"><i style="background:#f5a3b0"></i>めんだこ</button><button data-act="skin" data-a="sage" class="skin-btn"><i style="background:#738b69"></i>みどり</button></div><span class="text-[10px] text-gray-500">ダーク表示にすると、めんだこは海の紺色、みどりは深い緑になります。</span></section>
         <section class="flex flex-col gap-1.5"><span class="font-semibold">文字サイズ</span><div class="flex gap-1"><button data-act="fs" data-a="1" class="fs-btn flex-1 text-[11px] py-1 rounded border border-black/15 bg-white/50">標準</button><button data-act="fs" data-a="1.15" class="fs-btn flex-1 text-[11px] py-1 rounded border border-black/15 bg-white/50">大</button><button data-act="fs" data-a="1.3" class="fs-btn flex-1 text-[11px] py-1 rounded border border-black/15 bg-white/50">特大</button><button data-act="fs" data-a="1.5" class="fs-btn flex-1 text-[11px] py-1 rounded border border-black/15 bg-white/50">最大</button></div></section>
+        <section class="flex flex-col gap-1.5"><span class="font-semibold">やることを足す所</span><div class="flex gap-1"><button data-act="addpos" data-a="top" class="fs-btn flex-1 text-[11px] py-1 rounded border border-black/15 bg-white/50">リストの上</button><button data-act="addpos" data-a="bottom" class="fs-btn flex-1 text-[11px] py-1 rounded border border-black/15 bg-white/50">リストの下</button></div></section>
         <section class="flex flex-col gap-1.5"><span class="font-semibold">表示</span><label class="flex items-center gap-1.5"><input type="checkbox" id="cfgFast"> 断食の欄を表示する（隠しても計測は続きます）</label></section>
         <section class="flex flex-col gap-1.5">
           <span class="font-semibold">データ</span>
@@ -792,7 +866,7 @@
             <textarea id="bkText" rows="3" class="w-full text-[10px] bg-white/70 border border-black/15 rounded p-1 outline-none" placeholder="「テキストでコピー」の内容がここに出ます。復元するときは貼り付けて「復元」"></textarea>
             <button data-act="bkin" class="text-[10px] py-1 border border-black/15 rounded bg-white/75 hover:bg-white">復元</button>
           </div>
-          <span class="text-[10px] text-gray-500">メモアプリ（Simple Memo App）やダッシュボードのバックアップも読み込めます。メモは今あるメモに追加され、上書きはされません。画像なしのバックアップを読み込んでも、今ある画像は消えません。</span>
+          <span class="text-[10px] text-gray-500">メモアプリ（Simple Memo App）やダッシュボードのバックアップも読み込めます。メモとやることは今あるものに追加され、上書きはされません。画像なしのバックアップを読み込んでも、今ある画像は消えません。</span>
           <span class="text-[10px] text-gray-500">Notionのアプリ・ブラウザ・iPadでは保存場所がそれぞれ別です。ときどきバックアップしてください。</span>
           <div class="set-row"><button data-act="mcsv">メモをCSVで書き出す</button><button data-act="trashToggle" id="trashBtn">メモのゴミ箱</button></div>
           <div id="trashPanel" class="hidden flex flex-col gap-1.5"></div>
@@ -897,6 +971,12 @@
 
     <div id="undoBar" class="invisible flex items-center justify-between text-[10px] bg-black/10 rounded-lg px-2 h-[26px]"><span id="undoMsg"></span><button data-act="undo" class="font-semibold text-blue-600 underline">元に戻す</button></div>
     <div id="saveStatus" class="text-[10px] text-gray-500 text-center border-t border-black/5 pt-1 h-[20px] truncate">読み込み中...</div>
+    <!-- 画面の上に重ねるもの：めんだこの応援と、下から出る画面 -->
+    <div id="tdLayer" class="td-layer">
+      <div id="tdMd" class="td-md hidden" role="status"></div>
+      <div id="tdShade" class="td-shade hidden" data-act="tdclose"></div>
+      <div id="tdSheet" class="td-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="tdTitle"><header><i></i><span id="tdTitle"></span></header><div id="tdBody" class="td-body"></div><div class="td-ft"><button data-act="tdclose">やめる</button><button data-act="tdok" id="tdOk" class="main"></button></div></div>
+    </div>
   </main>
 
 <script>
@@ -963,7 +1043,7 @@ function normalizeHealth(value) {
 }
 let health = normalizeHealth(load(HEALTH_KEY, { mood: {}, sleep: { startedAt: null, log: [] }, meds: [] }));
 const saveHealth = () => { save(HEALTH_KEY, health); renderHealth(); };
-let cfg = Object.assign({ focusMin: 25, break1: 5, break2: 15, fs: 1.15, fastShow: false }, load(CFG_KEY, {}) || {});
+let cfg = Object.assign({ focusMin: 25, break1: 5, break2: 15, fs: 1.15, fastShow: false, addTop: false }, load(CFG_KEY, {}) || {});
 const saveCfg = () => { save(CFG_KEY, cfg); applyCfg(); };
 function setScale() {
   const sa = window.self === window.top;
@@ -974,6 +1054,7 @@ function applyCfg() {
   $('brk2').textContent = `${cfg.break2}分休憩`; $('brk2').dataset.a = cfg.break2;
   $('cfgFocus').value = cfg.focusMin; $('cfgB1').value = cfg.break1; $('cfgB2').value = cfg.break2; $('cfgFast').checked = cfg.fastShow;
   document.querySelectorAll('[data-act=fs]').forEach(b => b.classList.toggle('on', +b.dataset.a === cfg.fs));
+  document.querySelectorAll('[data-act=addpos]').forEach(b => { const on = (b.dataset.a === 'top') === !!cfg.addTop; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('fastWrap').classList.toggle('hidden', !cfg.fastShow);
   setScale();
   if (typeof fitTimerSticky === 'function') requestAnimationFrame(fitTimerSticky);
@@ -1494,55 +1575,310 @@ function addHabit() {
   i.value = ''; saveHabits();
 }
 
-// ===== メモ（編集は画面内の入力欄で行う） =====
-const inCls = 'flex-1 min-w-0 text-[11px] bg-white/80 border border-black/20 rounded px-1 outline-none';
-const saveMemo = () => { save(MEMO_KEY, items); renderMemo(); };
-function renderMemo() {
-  const c = $('memoList');
-  if (!items.length) { c.innerHTML = '<div class="text-[10px] text-gray-500 text-center py-4">予定はありません</div>'; renderAcc(); return; }
-  let h = '';
-  pinSort(items).forEach(i => {
-    const p = items[i];
-    h += `<div class="flex items-center gap-1.5 bg-white/40 p-1 rounded text-[11px] ${p.completed ? 'line-through text-gray-500' : ''}">
-      <input type="checkbox" ${p.completed ? 'checked' : ''} data-act="ptoggle" data-a="${i}">
-      ${ui.edit === 'p' + i ? `<input data-commit="p${i}" value="${esc(p.text)}" class="${inCls}">`
-        : `<span class="flex-1 cursor-pointer truncate" data-edit="p${i}" title="ダブルクリックで編集">${esc(p.text)}</span>`}
-      ${pinBtn('ppin', i, p.pinned)}
-      <button data-act="pchild" data-a="${i}" class="text-gray-500 hover:text-black" aria-label="サブ予定を追加">＋</button>
-      <button data-act="pdel" data-a="${i}" class="text-gray-400 hover:text-red-500" aria-label="削除">×</button></div>`;
-    (p.children || []).forEach((cc, j) => {
-      h += `<div class="flex items-center gap-1.5 bg-white/25 ml-3 p-1 rounded text-[10px] border-l-2 border-black/20 ${cc.completed ? 'line-through text-gray-500' : ''}">
-        <input type="checkbox" ${cc.completed ? 'checked' : ''} data-act="ctoggle" data-a="${i}" data-b="${j}">
-        ${ui.edit === `c${i}-${j}` ? `<input data-commit="c${i}-${j}" value="${esc(cc.text)}" class="${inCls}">`
-          : `<span class="flex-1 cursor-pointer truncate" data-edit="c${i}-${j}" title="ダブルクリックで編集">${esc(cc.text)}</span>`}
-        <button data-act="cdel" data-a="${i}" data-b="${j}" class="text-gray-400 hover:text-red-500" aria-label="削除">×</button></div>`;
-    });
-    if (ui.edit === 'add' + i) h += `<div class="ml-3 flex"><input data-commit="add${i}" placeholder="サブ予定（Enterで追加）" class="${inCls}"></div>`;
+// ===== やること =====
+// 1件の形：{ id, text, pinned, createdAt, completed, completedAt, archived（完了済へ移した）, children:[{id,text,completed,completedAt}], reports:[{id,at,star,mood,memo}] }
+// 並び順は、配列の順番そのもの。前の形（text と completed だけ）を読んだら、ここで足りないものを足す
+function tdId() { return `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`; }
+function normalizeItems(list) {
+  const num = v => (Number.isFinite(+v) && +v > 0 ? +v : null), obj = x => x && typeof x === 'object';
+  const base = x => {
+    x.id = String(x.id || tdId()); x.text = String(x.text == null ? '' : x.text); x.completed = !!x.completed;
+    x.createdAt = num(x.createdAt); x.completedAt = x.completed ? num(x.completedAt) : null;
+    return x;
+  };
+  return (Array.isArray(list) ? list : []).filter(obj).map(p => {
+    base(p);
+    p.archived = !!(p.archived && p.completed);
+    p.children = (Array.isArray(p.children) ? p.children : []).filter(obj).map(base);
+    p.reports = (Array.isArray(p.reports) ? p.reports : []).filter(obj).map(r => ({
+      id: String(r.id || tdId()), at: num(r.at) || Date.now(), star: Math.min(5, Math.max(0, Math.round(+r.star) || 0)), mood: String(r.mood || ''), memo: String(r.memo || '')
+    }));
+    return p;
   });
-  c.innerHTML = h;
+}
+// バックアップの読み込み：今ある予定は変えず、ないものだけ足す（前の形で番号がない時は、同じ名前を同じ予定とみなす）
+function mergeItems(cur, raw) {
+  const list = (Array.isArray(raw) ? raw : []).filter(x => x && typeof x === 'object');
+  const same = (arr, x, used) => arr.find(y => !used.has(y) && (x.id ? y.id === String(x.id) : y.text === String(x.text)));
+  const used = new Set();
+  list.forEach(x => {
+    const old = same(cur, x, used);
+    if (!old) { const n = normalizeItems([x])[0]; cur.push(n); used.add(n); return; }
+    used.add(old);
+    const kids = new Set();
+    (Array.isArray(x.children) ? x.children : []).filter(c => c && typeof c === 'object').forEach(c => {
+      let k = same(old.children, c, kids);
+      if (!k) { k = normalizeItems([{ text: '', children: [c] }])[0].children[0]; old.children.push(k); }
+      kids.add(k);
+    });
+    normalizeItems([{ text: '', reports: x.reports }])[0].reports.forEach(r => { if (!old.reports.some(o => o.id === r.id)) old.reports.push(r); });
+  });
+  return cur;
+}
+{
+  const before = JSON.stringify(items);
+  items = normalizeItems(items);
+  if (JSON.stringify(items) !== before) save(MEMO_KEY, items);   // 番号（id）を付けたら、すぐ保存しておく
+}
+const td = { tab: 'open', open: null, swiped: null, fresh: null, form: null, draft: null, mdTimer: null };
+const saveMemo = () => { save(MEMO_KEY, items); renderMemo(); };
+const tdOpenList = () => { const a = items.filter(p => !p.archived); return [...a.filter(p => p.pinned), ...a.filter(p => !p.pinned)]; };
+const tdDoneList = () => items.filter(p => p.archived).sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+function tdFind(id) {   // [その予定, 親（子の予定のときだけ）]
+  for (const p of items) { if (p.id === id) return [p]; const c = p.children.find(k => k.id === id); if (c) return [c, p]; }
+  return [];
+}
+const TD_W = 52;   // スワイプで出るボタン1つの幅
+function tdRow(x, kid, fin) {
+  const id = esc(x.id), acts = fin ? (kid ? [] : [['tdback', '戻す', ''], ['tddel', '消す', 'del']])
+    : [...(kid ? [] : [['tdreport', '報告', 'rep']]), ['tdedit', '編集', ''], ['tddel', '消す', 'del']];
+  const btns = swipe => acts.map(([a, t, c]) => `<button data-act="${a}" data-a="${id}"${swipe ? ` class="${c}"${td.swiped === x.id ? '' : ' tabindex="-1"'}` : ''}>${t}</button>`).join('');
+  const w = acts.length * TD_W, open = td.swiped === x.id, n = kid ? 0 : x.reports.length, show = n && td.open === x.id;
+  const cls = [kid && 'td-kid', x.pinned && !fin && 'pinned', x.completed && 'done', fin && 'fin', td.fresh === x.id && 'fresh', open && 'open'].filter(Boolean).join(' ');
+  const when = x.completedAt ? `${fmtDT(x.completedAt)} に完了` : '前に完了';
+  return `<div class="td-item ${cls}" data-id="${id}" data-w="${w}"><div class="td-acts">${btns(true)}</div><div class="td-face"${open ? ` style="transform:translateX(${-w}px)"` : ''}>
+    ${fin && kid ? '' : `<label class="td-check"><input type="checkbox" ${x.completed ? 'checked' : ''} data-act="${fin ? 'tdback' : 'tdcheck'}" data-a="${id}" aria-label="${esc(x.text)}"></label>`}
+    ${ui.edit === x.id && !fin ? `<input data-commit="${id}" value="${esc(x.text)}" aria-label="予定の名前">`
+      : `<span class="td-text"${fin ? '' : ` data-edit="${id}" title="ダブルクリックで編集"`}>${esc(x.text)}${fin && !kid ? `<small>${when}</small>` : ''}</span>`}
+    ${n ? `<button class="td-repbtn" data-act="tdopen" data-a="${id}" aria-expanded="${!!show}" aria-label="報告 ${n}件">${n}件 ${show ? '▲' : '▼'}</button>` : ''}
+    <span class="td-mini">${btns(false)}</span>
+    ${fin ? '' : '<button class="td-grip" aria-label="並べかえ（上下の矢印キーでも動かせます）">⋮⋮</button>'}</div></div>`
+    + (show ? `<div class="td-reps">${[...x.reports].sort((a, b) => b.at - a.at).map(r => `<div><small>${fmtDT(r.at)}</small>${esc(r.mood)}<em>${'★'.repeat(r.star)}</em>${r.memo ? `<p>${esc(r.memo)}</p>` : '<br>'}<button data-act="tdreport" data-a="${id}" data-b="${esc(r.id)}">編集</button><button data-act="tdrepdel" data-a="${id}" data-b="${esc(r.id)}">消す</button></div>`).join('')}</div>` : '');
+}
+function renderMemo() {
+  const fin = td.tab === 'done', open = tdOpenList(), done = tdDoneList(), list = fin ? done : open, n = open.filter(p => p.completed).length, c = $('memoList');
+  $('tdTabs').innerHTML = [['open', '未達成', open.length], ['done', '完了済', done.length]].map(([k, t, m]) => `<button data-act="tdtab" data-a="${k}" class="${td.tab === k ? 'on' : ''}" aria-pressed="${td.tab === k}">${t} ${m}</button>`).join('');
+  $('tdAdd').classList.toggle('hidden', fin);
+  c.innerHTML = list.map(p => tdRow(p, false, fin) + p.children.map(k => tdRow(k, true, fin)).join('')).join('')
+    || `<div class="text-[10px] text-gray-500 text-center py-4">${fin ? '完了した予定が、ここに残ります' : '予定はありません'}</div>`;
+  $('tdFoot').innerHTML = fin ? (done.length ? '<button data-act="tdpurge">完了済をすべて消す</button>' : '')
+    : `${n ? `<button data-act="tdmove">完了した${n}件を完了済へ移す</button>` : ''}<button data-act="copylog">ログコピー</button>${open.length ? '<button data-act="clearAll">すべて削除</button>' : ''}`;
+  if (typeof emojify === 'function') c.querySelectorAll('.td-reps').forEach(emojify);
   renderAcc();
   const f = c.querySelector('[data-commit]');
-  if (f) { f.focus(); if (f.value) f.select(); }
+  if (f) { f.focus(); f.select(); }
 }
 function commitEdit(key, val) {
   if (ui.edit === null) return;
   ui.edit = null;
+  const x = tdFind(key)[0];
   val = val.trim();
-  let m;
-  if (val && (m = key.match(/^p(\d+)$/))) items[+m[1]].text = val;
-  else if (val && (m = key.match(/^c(\d+)-(\d+)$/))) items[+m[1]].children[+m[2]].text = val;
-  else if (val && (m = key.match(/^add(\d+)$/))) { const p = items[+m[1]]; (p.children = p.children || []).push({ text: val, completed: false }); }
+  if (x && val) x.text = val;
   saveMemo();
 }
 function addParent() {
   const i = $('itemInput'), t = i.value.trim();
   if (!t) return;
-  items.push({ text: t, completed: false, children: [] });
-  i.value = ''; saveMemo();
+  const n = normalizeItems([{ text: t, createdAt: Date.now() }])[0];
+  if (cfg.addTop) items.unshift(n); else items.push(n);
+  i.value = ''; td.swiped = null; tdShowNew(n.id); tdCheer('add');
 }
-function clearCompleted() {
-  items = items.filter(p => { if (p.children) p.children = p.children.filter(c => !c.completed); return !p.completed; });
-  saveMemo();
+function tdShowNew(id) {   // 足した予定まで動いて、ふわっと色をつける（下に出るめんだこに隠れない高さに）
+  td.fresh = id; saveMemo(); td.fresh = null;
+  const el = tdEl(id), tf = $('timerFocus');
+  if (!el) return;
+  el.style.scrollMarginTop = (getComputedStyle(tf).position === 'sticky' ? tf.offsetHeight : 0) + 10 + 'px'; el.style.scrollMarginBottom = '66px';
+  el.scrollIntoView({ block: 'nearest', behavior: RM ? 'auto' : 'smooth' });
+}
+const tdEl = id => [...document.querySelectorAll('#memoList .td-item')].find(e => e.dataset.id === id);
+
+// ----- めんだこの応援 -----
+const TD_SAY = {
+  add: ['いっしょに やろうね', 'おぼえたよ', 'ひとつずつ いこう'],
+  done: ['やったね', 'おつかれさま', 'すごい すごい'],
+  back: ['だいじょうぶだよ', 'ゆっくりで いいよ', 'また あとでね']
+};
+// 文字サイズの設定（拡大）で位置がずれないように、画面の長さとアプリの中の長さをそろえる
+const tdZoom = () => parseFloat(getComputedStyle($('dashCard')).getPropertyValue('--z')) || 1;
+const tdRectScale = () => innerWidth / ($('tdLayer').getBoundingClientRect().width || innerWidth);   // 古いブラウザは、位置を拡大前の長さで返す
+function tdCheer(kind) {
+  const m = $('tdMd'), z = tdZoom(), k = tdRectScale(), say = TD_SAY[kind];
+  const bar = $('undoBar').getBoundingClientRect().top * k, right = innerWidth - $('dashCard').getBoundingClientRect().right * k;
+  m.style.bottom = Math.max(8, innerHeight - bar + 8) / z + 'px'; m.style.right = Math.max(0, right) / z + 10 + 'px';
+  m.innerHTML = `<b>${say[Math.floor(Math.random() * say.length)]}</b><img src="${mendakoImg(kind === 'done' ? 3 : MENDAKO_FACES.omega, 3)}" alt="めんだこ">`;
+  m.classList.remove('hidden');
+  clearTimeout(td.mdTimer); td.mdTimer = setTimeout(() => m.classList.add('hidden'), 3500);
+}
+function tdSparkle(el) {
+  if (RM || !el) return;
+  const r = el.getBoundingClientRect(), z = tdZoom(), k = tdRectScale(), x = (r.left + r.width / 2) * k / z, y = (r.top + r.height / 2) * k / z;
+  for (let i = 0; i < 9; i++) {
+    const s = document.createElement('i'), a = i / 9 * Math.PI * 2;
+    s.className = 'td-spark';
+    s.style.cssText = `left:${x - 7}px;top:${y - 7}px;--c:${['#f6cf5a', '#f27c90', '#8cc9e8'][i % 3]};--x:${Math.cos(a) * (38 + i % 3 * 15)}px;--y:${Math.sin(a) * (32 + i % 3 * 12)}px`;
+    $('tdLayer').append(s); setTimeout(() => s.remove(), 850);
+  }
+}
+
+// ----- 下から出る画面 -----
+const tdSheetOpen = () => !$('tdSheet').classList.contains('hidden');
+function tdSheet(title, body, okText, onOk) {
+  td.back = document.activeElement; td.onOk = onOk;
+  $('tdTitle').textContent = title; $('tdBody').innerHTML = body; $('tdBody').scrollTop = 0; $('tdOk').textContent = okText;
+  $('tdSheet').style.transform = '';
+  $('tdShade').classList.remove('hidden'); $('tdSheet').classList.remove('hidden'); $('tdMd').classList.add('hidden');
+  [...$('dashCard').children].forEach(e => { if (e !== $('tdLayer')) e.inert = true; });   // 後ろの画面は押せないように
+  tdFitSheet(); $('tdOk').focus({ preventScroll: true });
+}
+function tdCloseSheet() {
+  if (!tdSheetOpen()) return;
+  const f = td.form;
+  if (f && !f.rid) { const memo = $('tdMemo').value; td.draft = f.star || f.mood || memo.trim() ? { id: f.id, star: f.star, mood: f.mood, memo } : null; }   // 書きかけの報告は、次に開くまで覚えておく
+  td.form = null; td.onOk = null;
+  $('tdShade').classList.add('hidden'); $('tdSheet').classList.add('hidden');
+  [...$('dashCard').children].forEach(e => { e.inert = false; });
+  if (td.back && td.back.isConnected) td.back.focus({ preventScroll: true });
+}
+function tdFitSheet() {   // iPhoneのキーボードが出ても、かくれないように持ち上げる
+  const v = window.visualViewport, z = tdZoom(), s = $('tdSheet');
+  if (!v || !tdSheetOpen() || v.scale > 1.01) { s.style.bottom = s.style.maxHeight = ''; return; }
+  const low = Math.max(0, innerHeight - v.height - v.offsetTop);
+  s.style.bottom = low / z + 'px'; s.style.maxHeight = low > 1 ? v.height * 0.96 / z + 'px' : '';
+}
+function tdReportForm() {
+  const f = td.form;
+  $('tdStars').innerHTML = [1, 2, 3, 4, 5].map(i => `<button type="button" data-act="tdstar" data-a="${i}" aria-label="星${i}" aria-pressed="${i <= f.star}">${i <= f.star ? '★' : '☆'}</button>`).join('');
+  $('tdMoods').innerHTML = moodRowHtml(f.mood, 'tdmood'); emojify($('tdMoods'));
+}
+function tdReport(id, rid) {
+  const p = tdFind(id)[0], r = p && p.reports.find(x => x.id === rid);
+  if (!p) return;
+  const d = !r && td.draft && td.draft.id === id ? td.draft : null, v = r || d || { star: 0, mood: '', memo: '' };
+  td.form = { id, rid: r ? r.id : null, star: v.star, mood: v.mood };
+  tdSheet(r ? '報告を編集' : '進捗を報告', `<div>${esc(p.text)}</div>
+    <span class="cap">どのくらい進んだ？</span><div id="tdStars" class="td-stars"></div>
+    <span class="cap">気分</span><div id="tdMoods" class="mc-mood-row"></div>
+    <label class="cap" for="tdMemo">ひとこと</label><textarea id="tdMemo" rows="3">${esc(v.memo)}</textarea>
+    <label class="cap" for="tdAt">日時</label><input id="tdAt" type="datetime-local" value="${toLocalInput(r ? r.at : Date.now())}">
+    <p id="tdWarn" class="td-warn" role="alert"></p>`, '残す', () => {
+    const f = td.form, memo = $('tdMemo').value.trim(), t = new Date($('tdAt').value).getTime();
+    if (!f.star && !f.mood && !memo) { $('tdWarn').textContent = '星・気分・ひとことの、どれか1つを入れてください'; return false; }
+    // 日時を変えていなければ、元の時刻（秒まで）をそのまま使う
+    const base = r ? r.at : Date.now(), at = !Number.isFinite(t) || toLocalInput(base) === $('tdAt').value ? base : t;
+    if (r) Object.assign(r, { at, star: f.star, mood: f.mood, memo });
+    else {
+      p.reports.push({ id: tdId(), at, star: f.star, mood: f.mood, memo });
+      if (f.mood) tdMoodRecord(at, f.mood);   // その日の気分の記録にも1件（メモの気分と同じ扱い）
+    }
+    td.form = null; td.draft = null; td.open = id; td.swiped = null;
+    saveMemo(); toast(r ? '報告を直しました' : '報告を残しました');
+  });
+  tdReportForm();
+}
+function tdMoodRecord(at, emoji) {
+  const day = dstr(new Date(at)), rec = { id: `${at}-${Math.random().toString(36).slice(2, 7)}`, day, at, emoji, note: '', value: moodValue(emoji) };
+  health.moodLog.unshift(rec);
+  if (!health.mood[day] || (health.mood[day].at || 0) <= at) health.mood[day] = rec;
+  saveHealth();
+}
+function tdEdit(id) {
+  const [x, p] = tdFind(id);
+  if (!x) return;
+  tdSheet('予定を編集', `<label class="cap" for="tdName">名前</label><textarea id="tdName" rows="2">${esc(x.text)}</textarea>${p ? '' : `
+    <label class="cap" for="tdKid">サブ予定を足す</label><input id="tdKid" type="text" placeholder="なければ空のままで">
+    <label class="td-pin"><input id="tdPin" type="checkbox" ${x.pinned ? 'checked' : ''}> 一番上にピン留めする</label>`}`, '保存', () => {
+    x.text = $('tdName').value.trim() || x.text;
+    td.swiped = null;
+    if (p) return saveMemo();
+    if ($('tdPin').checked) x.pinned = true; else delete x.pinned;
+    const t = $('tdKid').value.trim();
+    if (!t) return saveMemo();
+    const k = normalizeItems([{ text: '', children: [{ text: t, createdAt: Date.now() }] }])[0].children[0];
+    x.children.push(k); tdShowNew(k.id);
+  });
+}
+function tdSetDone(x, on) { x.completed = on; x.completedAt = on ? Date.now() : null; if (!on) x.archived = false; }
+
+// ----- 並べかえと、左へのスワイプ（指もマウスも同じ書き方で動かす） -----
+const tdGroup = (x, p) => p ? p.children : tdOpenList().filter(q => !q.pinned === !x.pinned);   // 子は親の中だけ、ピン留めはピン留めどうし
+function tdPlace(x, p, to) {
+  const g = tdGroup(x, p), n = g.filter(q => q !== x);
+  n.splice(to, 0, x);
+  if (p) p.children = n; else { let i = 0; const set = new Set(g); items = items.map(q => set.has(q) ? n[i++] : q); }
+}
+function setupTodo() {
+  const L = $('memoList'), main = $('mainScroll');
+  let drag = null, sw = null, ate = 0;
+  L.addEventListener('pointerdown', e => {
+    const it = e.target.closest('.td-item');
+    if (!it || e.button || drag || sw) return;
+    if (e.target.closest('.td-grip')) {
+      const [x, p] = tdFind(it.dataset.id), g = tdGroup(x, p);
+      e.preventDefault();
+      drag = { x, p, it, id: e.pointerId, els: g.map(q => tdEl(q.id)), from: g.indexOf(x), to: g.indexOf(x) };
+      L.setPointerCapture(e.pointerId); it.classList.add('drag');
+    } else if (e.target.closest('.td-face') && !e.target.closest('.td-mini,input[data-commit]') && +it.dataset.w) {
+      sw = { it, f: it.querySelector('.td-face'), x: e.clientX, y: e.clientY, w: +it.dataset.w, base: it.classList.contains('open') ? -it.dataset.w : 0, id: e.pointerId, z: tdZoom() };
+    }
+  });
+  L.addEventListener('pointermove', e => {
+    if (drag && e.pointerId === drag.id) {
+      const k = tdRectScale(), z = tdZoom(), box = el => { const r = el.getBoundingClientRect(); return { top: r.top * k, bottom: r.bottom * k }; };
+      const i = drag.els.filter(el => { const b = box(el); return e.clientY > (b.top + b.bottom) / 2; }).length;
+      let y;
+      if (i < drag.els.length) y = box(drag.els[i]).top;
+      else {
+        let q = drag.els[drag.els.length - 1];
+        while (!drag.p && q.nextElementSibling && q.nextElementSibling.matches('.td-kid,.td-reps')) q = q.nextElementSibling;
+        y = box(q).bottom + 6 * z;
+      }
+      drag.to = i > drag.from ? i - 1 : i;
+      let bar = L.querySelector('.td-bar');
+      if (!bar) { bar = document.createElement('div'); bar.className = 'td-bar'; L.append(bar); }
+      bar.style.top = (y - box(L).top) / z + 'px';
+      const m = box(main), tf = $('timerFocus'), top = getComputedStyle(tf).position === 'sticky' ? box(tf).bottom : m.top, low = Math.min(m.bottom, innerHeight);
+      if (e.clientY < top + 30) main.scrollBy({ top: -10, behavior: 'instant' }); else if (e.clientY > low - 30) main.scrollBy({ top: 10, behavior: 'instant' });
+    } else if (sw && e.pointerId === sw.id) {
+      const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+      if (!sw.on) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }
+        if (Math.abs(dx) < 9) return;
+        sw.on = true; L.setPointerCapture(sw.id); sw.it.classList.add('open'); sw.f.style.transition = 'none';
+      }
+      sw.v = Math.max(-sw.w, Math.min(0, sw.base + dx / sw.z));
+      sw.f.style.transform = `translateX(${sw.v}px)`;
+    }
+  });
+  const end = e => {
+    if (drag && e.pointerId === drag.id) {
+      const d = drag; drag = null; ate = Date.now();
+      if (e.type === 'pointerup' && d.to !== d.from) { tdPlace(d.x, d.p, d.to); saveMemo(); } else renderMemo();
+    } else if (sw && e.pointerId === sw.id) {
+      const s = sw; sw = null;
+      if (!s.on) return;
+      ate = Date.now();
+      td.swiped = e.type === 'pointerup' && s.v < (s.base ? -s.w * 0.75 : -s.w * 0.25) ? s.it.dataset.id : null;
+      renderMemo();
+    }
+  };
+  L.addEventListener('pointerup', end); L.addEventListener('pointercancel', end);
+  window.addEventListener('click', e => {
+    if (Date.now() - ate < 80) { e.stopPropagation(); e.preventDefault(); return; }   // 動かした直後の「押した」は無視
+    if (td.swiped && !e.target.closest('.td-item.open,.td-layer')) {                   // 外を押したら閉じる
+      td.swiped = null;
+      if (e.target.closest('.td-item')) { e.stopPropagation(); e.preventDefault(); }
+      renderMemo();
+    }
+  }, true);
+  L.addEventListener('keydown', e => {
+    const g = e.target.closest('.td-grip');
+    if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault();
+    const id = g.closest('.td-item').dataset.id, [x, p] = tdFind(id), a = tdGroup(x, p), to = a.indexOf(x) + (e.key === 'ArrowUp' ? -1 : 1);
+    if (to < 0 || to >= a.length) return;
+    tdPlace(x, p, to); saveMemo(); tdEl(id).querySelector('.td-grip').focus();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (tdSheetOpen()) tdCloseSheet(); else if (td.swiped) { td.swiped = null; renderMemo(); }
+  });
+  // 下から出る画面：上のつまみを下に払うと閉じる
+  const s = $('tdSheet'), h = s.querySelector('header'); let y0 = null;
+  h.addEventListener('pointerdown', e => { y0 = e.clientY; h.setPointerCapture(e.pointerId); });
+  h.addEventListener('pointermove', e => { if (y0 !== null) s.style.transform = `translateY(${Math.max(0, e.clientY - y0) / tdZoom()}px)`; });
+  h.addEventListener('pointerup', e => { const far = y0 !== null && e.clientY - y0 > 70; y0 = null; s.style.transform = ''; if (far) tdCloseSheet(); });
+  h.addEventListener('pointercancel', () => { y0 = null; s.style.transform = ''; });
+  if (window.visualViewport) ['resize', 'scroll'].forEach(t => visualViewport.addEventListener(t, tdFitSheet));
 }
 async function copyAllLogs() {
   const ts = todayStr();
@@ -1553,7 +1889,7 @@ async function copyAllLogs() {
   t += `\n【習慣】\n`;
   habits.forEach(h => t += `- ${h.history[ts] ? '[x]' : '[ ]'} ${h.title}\n`);
   t += `\n【やること】\n`;
-  items.forEach(p => {
+  items.filter(p => !p.archived || (p.completedAt && dstr(new Date(p.completedAt)) === ts)).forEach(p => {   // 完了済は、今日終えたものだけ
     t += `- ${p.completed ? '[x]' : '[ ]'} ${p.text}\n`;
     (p.children || []).forEach(c => t += `  - ${c.completed ? '[x]' : '[ ]'} ${c.text}\n`);
   });
@@ -1691,13 +2027,32 @@ const actions = {
   hpurge: a => withUndo('習慣を削除しました', ['habits'], () => { habits = habits.filter(x => x.id !== +a); saveHabits(); }),
   hshow: () => { ui.showHidden = !ui.showHidden; renderHabits(); },
   addParent,
-  ptoggle: a => { items[a].completed = !items[a].completed; saveMemo(); },
-  pdel: a => withUndo('メモを削除しました', ['items'], () => { items.splice(a, 1); saveMemo(); }),
-  pchild: a => { ui.edit = 'add' + a; renderMemo(); },
-  ctoggle: (a, b) => { const c = items[a].children[b]; c.completed = !c.completed; saveMemo(); },
-  cdel: (a, b) => withUndo('サブ予定を削除しました', ['items'], () => { items[a].children.splice(b, 1); saveMemo(); }),
-  clearDone: () => withUndo('完了した項目を削除しました', ['items'], clearCompleted),
-  clearAll: () => { if (!items.length) return toast('削除するメモがありません'); withUndo('メモをすべて削除しました', ['items'], () => { items = []; saveMemo(); }); },
+  tdtab: a => { td.tab = a; td.open = td.swiped = null; ui.edit = null; renderMemo(); },
+  tdopen: a => { td.open = td.open === a ? null : a; renderMemo(); },
+  tdcheck: (a, b, el) => {
+    const x = tdFind(a)[0];
+    if (!x) return;
+    tdSetDone(x, !x.completed);
+    if (x.completed) tdSparkle(el);
+    saveMemo(); tdCheer(x.completed ? 'done' : 'back');
+  },
+  tdback: a => { const x = tdFind(a)[0]; if (!x) return; tdSetDone(x, false); td.swiped = null; saveMemo(); toast('未達成に戻しました'); tdCheer('back'); },
+  tdreport: (a, b) => tdReport(a, b),
+  tdrepdel: (a, b) => withUndo('報告を消しました', ['items'], () => { const p = tdFind(a)[0]; if (p) p.reports = p.reports.filter(r => r.id !== b); saveMemo(); }),
+  tdedit: a => tdEdit(a),
+  tddel: a => withUndo('予定を消しました', ['items'], () => {
+    const [x, p] = tdFind(a);
+    if (p) p.children = p.children.filter(k => k !== x); else items = items.filter(k => k !== x);
+    td.swiped = null; saveMemo();
+  }),
+  tdmove: () => withUndo('完了済へ移しました', ['items'], () => { items.forEach(p => { if (p.completed) p.archived = true; }); td.swiped = null; saveMemo(); }),
+  tdpurge: () => tdSheet('完了済をすべて消す', `<p>完了済の${tdDoneList().length}件と、その報告を消します。</p>`, '消す', () => withUndo('完了済を消しました', ['items'], () => { items = items.filter(p => !p.archived); saveMemo(); })),
+  clearAll: () => withUndo('未達成の予定をすべて削除しました', ['items'], () => { items = items.filter(p => p.archived); td.swiped = null; saveMemo(); }),
+  tdstar: a => { td.form.star = td.form.star === +a ? 0 : +a; tdReportForm(); },
+  tdmood: a => { td.form.mood = td.form.mood === a ? '' : a; tdReportForm(); },
+  tdclose: () => tdCloseSheet(),
+  tdok: () => { if (td.onOk && td.onOk() !== false) tdCloseSheet(); },
+  addpos: a => { cfg.addTop = a === 'top'; saveCfg(); },
   clearExpired, undo, copylog: copyAllLogs,
   resetLog: () => withUndo('記録をリセットしました', ['log'], () => { log = {}; save(LOG_KEY, log); renderStats(); refresh(); }),
   bkp: () => $('bkPanel').classList.toggle('hidden'), bkout: backupOut, bkin: backupIn,
@@ -1714,7 +2069,6 @@ const actions = {
   soundTest: () => { if (!soundEnabled) return toast('効果音がOFFです（タイマー画面で切り替え）'); playChime(); toast('鳴りましたか？鳴らない場合は、マナーモードと音量を確認してください'); },
   fastToggle: () => { ui.fastOpen = !ui.fastOpen; renderFast(); },
   hpin: a => { const h = habits.find(x => x.id === +a); if (h) h.pinned = !h.pinned; saveHabits(); },
-  ppin: a => { items[a].pinned = !items[a].pinned; saveMemo(); },
   cdpin: a => { countdowns[a].pinned = !countdowns[a].pinned; save(CD_KEY, countdowns); renderCountdowns(); },
   fastStart: () => {
     ensureAudio();
@@ -1823,7 +2177,7 @@ function renderToday() {
   if (todo.length > 5) h += `<div class="today-hint">ほか ${todo.length - 5}件は「習慣」に</div>`;
 
   // メモ（未完了を3件まで）
-  memos.slice(0, 3).forEach((i, k) => h += `<div class="today-row"><span class="today-label">${k ? '' : 'やること'}</span><label class="today-main today-check"><input type="checkbox" data-act="ptoggle" data-a="${i}" aria-label="${esc(items[i].text)}を完了にする"><span>${esc(items[i].text)}</span></label></div>`);
+  memos.slice(0, 3).forEach((i, k) => h += `<div class="today-row"><span class="today-label">${k ? '' : 'やること'}</span><label class="today-main today-check"><input type="checkbox" data-act="tdcheck" data-a="${esc(items[i].id)}" aria-label="${esc(items[i].text)}を完了にする"><span>${esc(items[i].text)}</span></label></div>`);
   if (memos.length > 3) h += `<div class="today-hint">ほか ${memos.length - 3}件は「やること」に</div>`;
 
   // 断食・睡眠
@@ -1970,7 +2324,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const fn = actions[el.dataset.act];
-  if (fn) fn(el.dataset.a, el.dataset.b);
+  if (fn) fn(el.dataset.a, el.dataset.b, el);
   if (el.tagName === 'BUTTON') el.blur();   // スペースキーで二重に押されないように
 });
 // 左右のスワイプで「今日 → メモ → 記録」を切り替える
@@ -1978,7 +2332,7 @@ const VIEW_ORDER = ['today', 'memo', 'rec'];
 function attachSwipe(el) {
   let o = null;
   el.addEventListener('touchstart', e => {
-    o = (e.touches.length !== 1 || e.target.closest('button,input,textarea,select,label,.mc-tags,.an-box,.mc-editor,.pixel-garden,.md-pad')) ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    o = (e.touches.length !== 1 || e.target.closest('button,input,textarea,select,label,.mc-tags,.an-box,.mc-editor,.pixel-garden,.md-pad,.td-list,.td-layer')) ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
   }, { passive: true });
   el.addEventListener('touchend', e => {
     if (!o || e.changedTouches.length !== 1 || curView === 'set' || curView === 'close') { o = null; return; }
@@ -2004,6 +2358,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.code === 'Space') {
+    if (tdSheetOpen()) return;
     if (curView !== 'timer' && curView !== 'todo') return;
     if (t.closest('button,a,[role="button"],[contenteditable="true"]')) return;
     e.preventDefault(); primary();
@@ -2602,7 +2957,7 @@ function renderBackupInfo() {
 }
 // 記録の画面の上に、めんだこが知らせる（「あとで」で今日は出さない）
 function mendakoImg(idx, scale) {
-  const set = MENDAKO_SPRITES.light, f = set.frames[idx], c = document.createElement('canvas');
+  const set = MENDAKO_SPRITES.light, f = Array.isArray(idx) ? idx : set.frames[idx], c = document.createElement('canvas');
   c.width = f[0].length * scale; c.height = f.length * scale;
   const g = c.getContext('2d');
   f.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '.') return; g.fillStyle = set.pal['abcdefghij'.indexOf(ch)]; g.fillRect(x * scale, y * scale, scale, scale); }));
@@ -2619,7 +2974,7 @@ function renderBackupNudge() {
 }
 function applyDashBackup(d) {
   if (!d || d.v !== 1 || !Array.isArray(d.countdowns) || !Array.isArray(d.habits) || !Array.isArray(d.items) || !d.log || typeof d.log !== 'object' || Array.isArray(d.log)) return false;
-  countdowns = d.countdowns; habits = d.habits; items = d.items; log = d.log;
+  countdowns = d.countdowns; habits = d.habits; items = mergeItems(items, d.items); log = d.log;
   save(CD_KEY, countdowns); save(HABIT_KEY, habits); save(MEMO_KEY, items); save(LOG_KEY, log);
   if (d.fast && typeof d.fast === 'object' && Array.isArray(d.fast.log)) { fast = d.fast; save(FAST_KEY, fast); }
   if (d.health && typeof d.health === 'object') { health = normalizeHealth(d.health); save(HEALTH_KEY, health); }
@@ -3628,6 +3983,7 @@ function renderGarden(count) {
 window.addEventListener('resize', () => { if (Garden.cv && curView === 'rec') { Garden.resize(); Garden.layout(); renderStats(); } });
 
 // ===== 起動 =====
+setupTodo();
 updateClock(); setInterval(updateClock, 1000);
 if (!$('medNext').value) $('medNext').value=toLocalInput(Date.now()+(+$('medInterval').value)*3600000);
 applyCfg(); applySkin(); applyTheme(); renderAcc(); updateNotifyBtn(); renderStats(); renderCountdowns(); renderHabits(); renderMemo(); renderStatus();

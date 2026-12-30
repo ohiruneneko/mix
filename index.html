@@ -652,8 +652,9 @@
     .mc-mood-row button img,.mc-mood-sel img{width:22px;height:22px}
     #mMoodBtn.has-mood{padding:0}
     .mc-mood img{width:16px;height:16px;vertical-align:-3px}
-    .ribbon-pick{grid-column:1/-1;display:flex;align-items:center;gap:6px;margin-top:4px;font-size:10px;color:var(--sage-muted)}
-    .ribbon-pick button{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:2px solid var(--px-edge-soft);font-size:11px;color:var(--sage-ink)}
+    .ribbon-pick{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:var(--sage-ink)}
+    .ribbon-pick span{width:100%}
+    .ribbon-pick button{display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:2px 9px;border:2px solid var(--px-edge-soft);font-size:12px;color:var(--sage-ink)}
     .ribbon-pick button.on{border-color:var(--sage-accent);background:var(--sage-accent-soft,transparent);font-weight:600}
     .chest-box>summary{display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer;padding:4px 0;user-select:none}
     .chest-box>summary::-webkit-details-marker{display:none}
@@ -662,11 +663,13 @@
     .chest-box[open] .chest-chev{transform:rotate(90deg)}
     .chest-box>summary:focus-visible{outline:2px solid var(--sage-accent);outline-offset:2px}
     .chest-box .chest{margin-top:4px}
-    .chest{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-    @media (min-width:600px){.chest{grid-template-columns:repeat(8,1fr)}}   /* 16こがきれいに並ぶよう 4列か8列 */
+    .chest{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+    @media (min-width:600px){.chest{grid-template-columns:repeat(6,1fr)}}   /* 1種類6こ：3列か6列 */
+    .chest-cat{grid-column:1/-1;display:flex;justify-content:space-between;margin:6px 0 0;font-family:var(--px-font);font-size:13px;font-weight:400;color:var(--sage-ink)}
+    .chest-cat span{color:var(--sage-muted)}
     .chest-cell{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 4px;border:2px solid var(--px-edge-soft);background:var(--sage-page);font-size:9px;color:var(--sage-ink);text-align:center;line-height:1.2}
     .chest-cell.empty{color:var(--sage-muted);opacity:.7}
-    .chest-cell b{height:30px;display:flex;align-items:center;font-family:var(--px-font);font-size:16px;font-weight:400}
+    .chest-cell b{height:34px;display:flex;align-items:center;font-family:var(--px-font);font-size:16px;font-weight:400}
     .chest-cell em{position:absolute;top:1px;right:3px;font-style:normal;font-size:8px;color:var(--accent-text)}
     .bk-info{display:flex;flex-direction:column;gap:2px;color:var(--sage-muted);font-size:11px}
     .bk-info strong{color:var(--sage-ink);font-weight:600}
@@ -2401,7 +2404,12 @@ function syncRender() {
   syncWait = false;
   renderCountdowns(); renderHabits(); renderMemo(); renderStats(); renderFast(); renderHealth(); renderToday(); renderClose(); renderChest(); refresh();
 }
-window.addEventListener('storage', e => { if (e.key && SYNC[e.key] && e.newValue) syncFrom([e.key]); });
+let logWait = null;
+window.addEventListener('storage', e => {
+  if (!e.key || !SYNC[e.key] || !e.newValue) return;
+  if (e.key !== LOG_KEY && e.key !== TIMER_KEY) return syncFrom([e.key]);
+  clearTimeout(logWait); logWait = setTimeout(() => syncFrom([LOG_KEY, TIMER_KEY]), 150);   // 集中時間とタイマーは続けて保存されるので、両方そろってから読む（片方だけ読むと、時間を二重に数えてしまう）
+});
 window.addEventListener('pageshow', e => { if (e.persisted) syncFrom(Object.keys(SYNC)); });
 document.addEventListener('focusout', () => { if (syncWait) setTimeout(syncRender, 50); });
 let undoSnap = null, undoTimer = null;
@@ -3476,7 +3484,7 @@ function applyDashBackup(d) {
   if (d.mendako && typeof d.mendako === 'object' && d.mendako.got && typeof d.mendako.got === 'object') {   // 宝箱は合わせる（今あるものは消さない）
     const cur = Pal.st;
     Pal.st = Object.assign({}, cur, d.mendako, { got: Object.assign({}, d.mendako.got, cur.got), fr: Math.max(cur.fr, +d.mendako.fr || 0), pending: cur.pending || d.mendako.pending || null });
-    Pal.st.crown = GIFTS.every(g => Pal.st.got[g.id]);
+    Pal.st.crown = !!cur.crown || GIFTS.every(g => Pal.st.got[g.id]);
     Pal.save();
   }
   return true;
@@ -3731,34 +3739,49 @@ const flowerSvg = (f, size) => {
   return `<svg viewBox="${(w - m) / 2} ${h + 1 - m} ${m} ${m}" width="${size}" height="${size}" shape-rendering="crispEdges" aria-hidden="true" class="flower-svg">${r}</svg>`;
 };
 
-// めんだこのおみやげ（海の拾いもの）。season があるものはその季節だけ見つかる
+// めんだこのおみやげ：くだもの・おかし・りぼん・はな。
+// id は前の宝物（貝がらなど）のときのまま。変えると、もう持っている人の記録が消えてしまう
 const GIFTS = [
-  { id: 'shell', name: '貝がら', pal: { A: '#f6d3c0', B: '#e5a98e', C: '#c98266' }, rows: ['...AAA...', '..AABAA..', '.AABABAA.', 'AABABABAA', 'ABABABABA', 'ABABABABA', '.AAAAAAA.', '...CCC...'] },
-  { id: 'conch', name: '巻き貝', pal: { A: '#f3e3c8', B: '#d9b98c', C: '#b48d5f', D: '#f7c6c0' }, rows: ['....A....', '...AAB...', '..ABBAB..', '.AAAABBA.', 'ABBAAABBA', '.AAABBAAA', '..ABADDA.', '...BDDD..', '....CC...'] },
-  { id: 'star', name: 'ヒトデ', pal: { A: '#f29a6b', B: '#ffd0a8', C: '#d97a4f' }, rows: ['....A....', '...AAA...', '...ABA...', 'AAAABAAAA', 'CAABBBAAC', '.CAABAAC.', '..AAAAA..', '.AAA.AAA.', '.AA...AA.', 'CC.....CC'] },
-  { id: 'pearl', name: '真珠', pal: { A: '#f4eef4', B: '#ffffff', C: '#d8cfe0', D: '#b9a9c9' }, rows: ['..AAAA..', '.ABBAAA.', 'ABBAAAAC', 'ABAAAAAC', 'AAAAAACC', 'AAAAACCD', '.AACCCD.', '..DDDD..'] },
-  { id: 'glass', name: 'シーグラス', pal: { A: '#9fd8c8', B: '#d4f3ea', C: '#6fb7a4' }, rows: ['...AAA...', '..ABBAA..', '.ABBAAAA.', 'AABAAAAAA', 'AAAAAAAAC', '.AAAAAACC', '..AAACCC.', '....CC...'] },
-  { id: 'float', name: 'ガラスの浮き玉', pal: { A: '#8fc4ec', B: '#e2f3ff', C: '#5e98c8', R: '#b48d5f' }, rows: ['..RRRRR..', '.RAAAAAR.', 'RABBAAAAR', 'RABAAAAAR', 'RRRRRRRRR', 'RAAAAAACR', 'RAAAAACCR', '.RACCCCR.', '..RRRRR..'] },
-  { id: 'coral', name: 'サンゴのかけら', pal: { A: '#f58b9a', B: '#ffc2ca', C: '#d66474' }, rows: ['A...A..A.', 'AB..A.AB.', '.A.AB.A..', '.AAA.AA..', '..ABAA...', '..AAA..A.', '...AAAAB.', '...CAC...', '..CCCCC..'] },
-  { id: 'stone', name: 'ハートの小石', pal: { A: '#b7b0c4', B: '#d8d2e2', C: '#8f879e' }, rows: ['.AA...AA.', 'ABBA.ABAA', 'ABAAAAAAA', 'AAAAAAAAC', '.AAAAAACC', '..AAAACC.', '...AACC..', '....CC...'] },
-  { id: 'sakuragai', name: 'さくら貝', season: 'spring', pal: { A: '#fbd0dc', B: '#ffeef3', C: '#ee9fb6' }, rows: ['...AAA...', '..ABBAA..', '.ABBAAAA.', 'AABAAAAAA', 'AAAAAAAAA', '.AAAAAAC.', '..CCCCC..'] },
-  { id: 'petal', name: '桜の花', season: 'spring', pal: { A: '#f7b6c8', B: '#ffe0ea', Y: '#f2c94c' }, rows: ['....A.A....', '...AAAAA...', '.A.ABBBA.A.', 'AAA.ABA.AAA', 'ABBA.Y.ABBA', '.ABBYYYBBA.', '..AA.Y.AA..', '..ABA.ABA..', '.ABBA.ABBA.', '.AAA...AAA.', '..A.....A..'] },
-  { id: 'marble', name: 'ビー玉', season: 'summer', pal: { A: '#bfe6f6', B: '#ffffff', C: '#8cc9e3', G: '#5fbf8a', D: '#4aa6cf' }, rows: ['..AAAA..', '.ABBAAA.', 'ABBAGAAC', 'ABAGGAAC', 'AAAGAACC', 'AAAAACCD', '.ACCCCD.', '..DDDD..'] },
-  { id: 'glowbottle', name: 'ひかるびん', season: 'summer', pal: { R: '#b48d5f', A: '#d7eef2', G: '#5fd0e6', W: '#bff7ff' }, rows: ['...RRR...', '...AAA...', '..AA.AA..', '.AA...AA.', 'AA.G..WAA', 'A..W.G..A', 'A.G..W..A', 'AA..G..AA', '.AAAAAAA.'] },
-  { id: 'acorn', name: 'どんぐり', season: 'autumn', pal: { A: '#8a5a2b', B: '#c98a4b', C: '#e0b07a', D: '#6e4520' }, rows: ['....D....', '..AAAAA..', '.AAAAAAA.', '.DDDDDDD.', '..BBCBB..', '..BCBBB..', '..BBBBB..', '...BBB...', '....B....'] },
-  { id: 'momiji', name: 'もみじ', season: 'autumn', pal: { A: '#e8634a', B: '#f2a24b', C: '#b8402e' }, rows: ['.....A.....', '....AAA....', '.A..AAA..A.', '.AA.AAA.AA.', '..AAABAAA..', 'AAAAABAAAAA', '.AAAABAAAA.', '...AABAA...', '..AA.B.AA..', '.....C.....', '.....C.....'] },
-  { id: 'snow', name: '雪の結晶', season: 'winter', pal: { A: '#cfe6ff', B: '#ffffff' }, rows: ['....A....', '.A..A..A.', '..A.A.A..', '...ABA...', 'AAAABAAAA', '...ABA...', '..A.A.A..', '.A..A..A.', '....A....'] },
-  { id: 'mikan', name: 'みかん', season: 'winter', pal: { A: '#f6a23a', B: '#ffd08a', C: '#d9822a', G: '#5f9f63' }, rows: ['....GG...', '..AAGAA..', '.ABBAAAA.', 'ABBAAAAAA', 'ABAAAAAAC', 'AAAAAAACC', '.AAAAACC.', '..CCCCC..'] }
+  { id: 'sakuragai', name: 'いちご', cat: 'くだもの', season: 'spring', pal: { G: '#6fae72', H: '#a5d6a0', W: '#ffb3c0', R: '#f4607a', D: '#d8435f', S: '#ffe3a6', Z: '#8a6e68' }, rows: ['....Z.Z.Z....', '...ZGZGZGZ...', '..ZGGGHGGGZ..', '.ZRRGHGHGRRZ.', 'ZRRWRRGRRRRRZ', 'ZRWRSRRRSRRDZ', 'ZRWRRRRRRRRDZ', '.ZRSRRSRRSDZ.', '.ZRRRRRRRRDZ.', '..ZRRSRRDDZ..', '...ZRRRDDZ...', '....ZRDDZ....', '.....ZZZ.....'] },
+  { id: 'marble', name: 'さくらんぼ', cat: 'くだもの', season: 'summer', pal: { G: '#6fae72', H: '#a5d6a0', T: '#a5785a', W: '#ffc2ca', R: '#ee5468', D: '#c83a52', Z: '#8a6e68' }, rows: ['........ZZZ..', '......ZZGGGZ.', '.....ZTGHGGZ.', '....ZTTGGGZ..', '...ZTZZTZZ...', '..ZTZ..ZTZ...', '.ZRRRZ..ZTZ..', 'ZRWRRRZZRRRZ.', 'ZRRRRRZRWRRRZ', 'ZRRRRDZRRRRRZ', '.ZRDDZZRRRRDZ', '..ZZZ..ZRDDZ.', '........ZZZ..'] },
+  { id: 'acorn', name: 'ぶどう', cat: 'くだもの', season: 'autumn', pal: { G: '#6fae72', H: '#a5d6a0', T: '#a5785a', P: '#a583dc', Q: '#d6c2f5', D: '#8060bd', Z: '#8a6e68' }, rows: ['.....ZZ......', '...ZZTTZ.....', '..ZGGTGGZZ...', '.ZGGHGGHGGZ..', '.ZQPPQPPQPPZ.', '.ZPPDPPDPPDZ.', '.ZPDDPDDPDDZ.', '..ZZQPPQPPZ..', '...ZPPDPPDZ..', '...ZPDDPDDZ..', '....ZZQPPZ...', '.....ZPPDZ...', '.....ZPDDZ...', '......ZZZ....'] },
+  { id: 'mikan', name: 'みかん', cat: 'くだもの', season: 'winter', pal: { G: '#6fae72', H: '#a5d6a0', T: '#a5785a', W: '#ffdf9e', O: '#ffac4a', D: '#ec8a2c', Z: '#8a6e68' }, rows: ['......ZZZ....', '.....ZGGGZ...', '...ZZTGHGGZ..', '..ZOOTOOOOZ..', '.ZOWWOOOOOOZ.', 'ZOWWOOOOOOODZ', 'ZOWOOOOOOOODZ', 'ZOOOOOOOOOODZ', 'ZOOOOOOOOODDZ', '.ZOOOOOOODDZ.', '..ZOOODDDDZ..', '...ZZZZZZZ...'] },
+  { id: 'lemon', name: 'レモン', cat: 'くだもの', pal: { G: '#6fae72', H: '#a5d6a0', T: '#a5785a', W: '#fff8c4', Y: '#ffe15a', D: '#efbd3a', Z: '#8a6e68' }, rows: ['........ZZZ..', '......ZZGGGZ.', '....ZZTGHGGZ.', '...ZYYYYGGZ..', '..ZYWWYYYYZ..', '.ZYWWYYYYYYZ.', '.ZYWYYYYYYYYZ', 'ZYYYYYYYYYYDZ', '.ZYYYYYYYYDZ.', '.ZYYYYYYYDDZ.', '..ZYYYYDDDZ..', '...ZDDDDZZ...', '....ZZZZ.....'] },
+  { id: 'apple', name: 'リンゴ', cat: 'くだもの', pal: { G: '#6fae72', H: '#a5d6a0', T: '#a5785a', W: '#ffb9bf', R: '#ee5464', D: '#cb3a50', Z: '#8a6e68' }, rows: ['.......ZZZ...', '......ZGGGZ..', '..ZZZZTGHZZ..', '.ZRRRZTZRRRZ.', 'ZRRRRRTRRRRRZ', 'ZRWWRRRRRRRRZ', 'ZRWRRRRRRRRDZ', 'ZRWRRRRRRRRDZ', 'ZRRRRRRRRRRDZ', '.ZRRRRRRRRDZ.', '.ZRRRRRRRDDZ.', '..ZRRDZRDDZ..', '...ZZZ.ZZZ...'] },
+  { id: 'shell', name: 'ドーナツ', cat: 'おかし', pal: { P: '#ffa3bd', W: '#ffd9e4', Y: '#ffe27a', B: '#8fd0ec', T: '#dba56a', Z: '#8a6e68' }, rows: ['....ZZZZZ....', '...ZPPPPPZ...', '..ZPWWPYPPZ..', '.ZPWPPPPPBPZ.', 'ZPWPYPPPPPPPZ', 'ZPPPPZZZPYPPZ', 'ZPBPPZ.ZPPPPZ', 'ZPPPPZZZPPPPZ', 'ZTPPYPPPPBPTZ', '.ZTPPPPYPPTZ.', '..ZTTPPPTTZ..', '...ZTTTTTZ...', '....ZZZZZ....'] },
+  { id: 'conch', name: 'マカロン', cat: 'おかし', pal: { P: '#ffb0c4', D: '#ee8ba6', M: '#a9e0c8', N: '#7fc4a6', C: '#fff3dc', W: '#ffffff', Z: '#8a6e68' }, rows: ['...ZZZZZZZ...', '..ZPPPPPPPZ..', '.ZPWWPPPPPDZ.', 'ZPDPDPDPDPDPZ', '.ZCCCCCCCCCZ.', '.ZPPPPPPPDDZ.', '.ZZZZZZZZZZZ.', '..ZMMMMMMMZ..', '.ZMWWMMMMMNZ.', 'ZMNMNMNMNMNMZ', '.ZCCCCCCCCCZ.', '.ZMMMMMMMNNZ.', '..ZZZZZZZZZ..'] },
+  { id: 'star', name: 'カップケーキ', cat: 'おかし', pal: { R: '#f4607a', C: '#fff1e2', D: '#f0d3c4', Y: '#ffb0c4', T: '#f2a65e', U: '#d98a45', B: '#8fd0ec', Z: '#8a6e68' }, rows: ['......ZZ.....', '.....ZRRZ....', '....ZRRRRZ...', '....ZCRRCZ...', '...ZCCCCCDZ..', '..ZCCYCCBCDZ.', '..ZCCCCCCCDZ.', '.ZCCBCCCYCCDZ', '.ZCCCCCCCCDDZ', '..ZTUTUTUTUZ.', '..ZTUTUTUTUZ.', '...ZUTUTUTZ..', '....ZZZZZZ...'] },
+  { id: 'pearl', name: 'ぺろぺろキャンディ', cat: 'おかし', pal: { P: '#ff9db8', W: '#fff6f0', S: '#fffaf0', B: '#8fd0ec', Z: '#8a6e68' }, rows: ['....ZZZZZ....', '...ZPPPPPZ...', '..ZPPWWWPPZ..', '.ZPPWPPPWPPZ.', '.ZPWPPWWPWPZ.', '.ZPWPWPPPWPZ.', '.ZPWPPWWWPPZ.', '.ZPPWPPPPPPZ.', '..ZPPWWWWPZ..', '...ZPPPPPZ...', '....ZZSZZ....', '...ZBBSBBZ...', '....ZZSZZ....', '......Z......'] },
+  { id: 'candy', name: 'キャンディ', cat: 'おかし', pal: { M: '#8fd8c4', W: '#fffdf5', D: '#62b89f', Z: '#8a6e68' }, rows: ['.Z..........Z..', 'ZMZ...ZZZ..ZMZ.', 'ZMMZ.ZMMMZ.ZMMZ', 'ZMWMZMWWMMZMWMZ', '.ZMWMMWMMWMMWZ.', '..ZMMWMMWMMMZ..', '.ZMWMMMWMMDMWZ.', 'ZMWMZMWMMDZMWMZ', 'ZMMZ.ZDDDZ.ZMMZ', '.ZMZ..ZZZ..ZMZ.', '..Z.........Z..'] },
+  { id: 'choco', name: 'チョコ', cat: 'おかし', pal: { C: '#8d5a43', L: '#b57d60', D: '#6d4232', P: '#ff9db8', W: '#ffd6e0', H: '#ffffff', Z: '#8a6e68' }, rows: ['.ZZZZZZZZZZ.', 'ZLLLLLLLLLLZ', 'ZLCDLCDLCDLZ', 'ZLCDLCDLCDLZ', 'ZLDDLDDLDDLZ', 'ZLLLLLLLLLLZ', 'ZLCDLCDLCDLZ', 'ZPWPWPWPWPWZ', 'ZPPPPPPPPPPZ', 'ZPPPHPHPPPPZ', 'ZPPPHHHPPPPZ', 'ZPPPPHPPPPPZ', 'ZWPWPWPWPWPZ', '.ZZZZZZZZZZ.'] },
+  { id: 'coral', name: 'ピンクのりぼん', cat: 'りぼん', pal: { P: '#ff9db8', W: '#ffd3df', D: '#ec7597', K: '#ffc0d0', Z: '#8a6e68' }, rows: ['..ZZ.......ZZ..', '.ZPPZ.....ZPPZ.', 'ZPWPPZZZZZPPWPZ', 'ZPWPPZKKKZPPWPZ', 'ZPPDDZKKKZDDPPZ', 'ZPPPPZKKKZPPPPZ', 'ZPPPPZZZZZPPPPZ', '.ZPPZPPZPPZPPZ.', '..ZZPPPZPPPZZ..', '..ZPPDZ.ZDPPZ..', '..ZPPZ...ZPPZ..', '...ZZ.....ZZ...'] },
+  { id: 'stone', name: '水玉のりぼん', cat: 'りぼん', pal: { R: '#ee5f6c', W: '#ffffff', D: '#cc4555', K: '#ff98a0', Z: '#8a6e68' }, rows: ['..ZZZ.....ZZZ..', '.ZRRRZ...ZRRRZ.', 'ZRRRRRZZZRRRRRZ', 'ZRWRRZKKKZRRWRZ', 'ZRRRDZKKKZDRRRZ', 'ZRRWRZKKKZRWRRZ', 'ZRRRRRZZZRRRRRZ', '.ZRWRZ...ZRWRZ.', '..ZZZ.....ZZZ..'] },
+  { id: 'glass', name: '水色チェックのりぼん', cat: 'りぼん', pal: { M: '#a9dcf2', N: '#eefaff', D: '#6fb8d8', K: '#d5f0fb', Z: '#8a6e68' }, rows: ['.ZZ.........ZZ.', 'ZMMZZ.....ZZMMZ', 'ZNMNMZZZZZMNMNZ', 'ZMNMNZKKKZNMNMZ', 'ZDMDMZKKKZMDMDZ', 'ZMNMNZKKKZNMNMZ', 'ZNMNMZZZZZMNMNZ', 'ZMMZZMNZNMZZMMZ', '.ZZZNMNZNMNZZZ.', '...ZMNZ.ZNMZ...', '..ZNMNZ.ZNMNZ..', '..ZMNZ...ZNMZ..', '...ZZ.....ZZ...'] },
+  { id: 'float', name: 'ハートのりぼん', cat: 'りぼん', pal: { L: '#cdb4f2', D: '#a88add', W: '#eadffc', P: '#ff7f9f', Z: '#8a6e68' }, rows: ['..ZZ.......ZZ..', '.ZLLZ.....ZLLZ.', 'ZLWLLZZ.ZZLLWLZ', 'ZLWLLZPZPZLLWLZ', 'ZLLDDZPPPZDDLLZ', 'ZLLLLZPPPZLLLLZ', 'ZLLLLZZPZZLLLLZ', '.ZLLZLLZLLZLLZ.', '..ZZLLLZLLLZZ..', '..ZLLDZ.ZDLLZ..', '..ZLLZ...ZLLZ..', '...ZZ.....ZZ...'] },
+  { id: 'lace', name: '白いりぼん', cat: 'りぼん', pal: { W: '#ffffff', S: '#e8dff0', P: '#ffb9cb', K: '#ffdbe4', Z: '#8a6e68' }, rows: ['..ZZ.......ZZ..', '.ZPPZ.....ZPPZ.', 'ZPWWPZZZZZPWWPZ', 'ZPWWWZKKKZWWWPZ', 'ZPWSSZKKKZSSWPZ', 'ZPWWWZKKKZWWWPZ', 'ZPWWPZZZZZPWWPZ', '.ZPPZPPZPPZPPZ.', '..ZZPWPZPWPZZ..', '..ZPWPZ.ZPWPZ..', '..ZPPZ...ZPPZ..', '...ZZ.....ZZ...'] },
+  { id: 'lemonrib', name: 'レモン色のりぼん', cat: 'りぼん', pal: { Y: '#ffe27a', W: '#fffbe6', D: '#f0c04a', K: '#fff0b0', Z: '#8a6e68' }, rows: ['..ZZ.......ZZ..', '.ZYYZ.....ZYYZ.', 'ZYYYYZZZZZYYYYZ', 'ZWWWWZKKKZWWWWZ', 'ZYYDDZKKKZDDYYZ', 'ZWWWWZKKKZWWWWZ', 'ZYYYYZZZZZYYYYZ', '.ZYYZYYZYYZYYZ.', '..ZZWWWZWWWZZ..', '..ZYYYZ.ZYYYZ..', '..ZWWZ...ZWWZ..', '...ZZ.....ZZ...'] },
+  { id: 'petal', name: 'さくら', cat: 'はな', season: 'spring', pal: { P: '#ffbdd0', D: '#f28cab', Y: '#ffd86b', W: '#ffe6ee', Z: '#8a6e68' }, rows: ['.....Z.Z.....', '....ZPZPZ....', '..ZZPPWPPZZ..', '.ZPZPPPPPZPZ.', 'ZPPPDPPPDPPPZ', 'ZPWPPDYDPPWPZ', 'ZPPPPYYYPPPPZ', '.ZPPDDYDDPPZ.', '..ZPPPDPPPZ..', '.ZPPPPZPPPPZ.', '.ZPPWPZPWPPZ.', '..ZPPZ.ZPPZ..', '...ZZ...ZZ...'] },
+  { id: 'glowbottle', name: 'ひまわり', cat: 'はな', season: 'summer', pal: { G: '#6fae72', H: '#a5d6a0', Y: '#ffd24d', O: '#f7b32e', B: '#94603c', C: '#b98155', Z: '#8a6e68' }, rows: ['....ZZ.ZZ....', '...ZYYZYYZ...', '..ZYYYYYYYZ..', '.ZYYYBBBYYYZ.', 'ZYYYBCBCBYYYZ', '.ZYYBBCBBYYZ.', 'ZYYYBCBCBYYYZ', '.ZYYYBBBYYYZ.', '..ZOYYYYYOZ..', '..ZZOOGOOZZ..', '.ZHGZZGZZGHZ.', '..ZGGGGGGGZ..', '...ZZZGZZZ...', '......Z......'] },
+  { id: 'momiji', name: 'コスモス', cat: 'はな', season: 'autumn', pal: { G: '#6fae72', H: '#a5d6a0', W: '#f8d0f3', P: '#e79be0', D: '#c873c4', Y: '#ffd86b', Z: '#8a6e68' }, rows: ['....ZZ.ZZ....', '...ZPPZPPZ...', '..ZZPWPWPZZ..', '.ZPPPPDPPPPZ.', '.ZPWPDYDPWPZ.', '.ZPPPPDPPPPZ.', '..ZZPWPWPZZ..', '...ZPPZPPZ...', '..Z.ZZGZZ.Z..', '.ZHZZZGZZZHZ.', '..ZGGZGZGGZ..', '...ZZGGGZZ...', '.....ZZZ.....'] },
+  { id: 'snow', name: 'つばき', cat: 'はな', season: 'winter', pal: { G: '#6fae72', H: '#a5d6a0', W: '#ff9ea6', R: '#ef5a68', D: '#cd3f55', C: '#ffc3b8', Y: '#ffdc73', Z: '#8a6e68' }, rows: ['....ZZZZZ....', '...ZRRRRRZ...', '..ZRWWRRRRZ..', '.ZRWRRRRRRRZ.', '.ZRRRCYCRRRZ.', '.ZRRRYYYRRDZ.', '.ZRRRCYCRRDZ.', '.ZZRRRRRDDZZ.', 'ZHGZRRRDDZGHZ', 'ZGHGGRRDGGHGZ', '.ZGHHGGGHHGZ.', '..ZGGGZGGGZ..', '...ZZZ.ZZZ...'] },
+  { id: 'ajisai', name: 'あじさい', cat: 'はな', pal: { G: '#6fae72', H: '#a5d6a0', A: '#8fa8ee', B: '#b9a4ee', C: '#a8d0f8', Y: '#fff3b8', D: '#7388d6', Z: '#8a6e68' }, rows: ['....ZZ.ZZ....', '...ZAAZCCZZ..', '..ZAYABCYCBZ.', '.ZAAABBYBCCZ.', 'ZBBAACBBBAAAZ', 'ZBYBCYCAAYADZ', 'ZBBCACBBAABDZ', '.ZAYABYBCCDZ.', '.ZAAABBDCYDZ.', '.ZZDDCCCDDZZ.', 'ZHGGZDGDZGGHZ', 'ZGHHGGGGGHHGZ', '.ZGGGGZGGGGZ.', '..ZZZZ.ZZZZ..'] },
+  { id: 'tulip', name: 'チューリップ', cat: 'はな', pal: { G: '#6fae72', H: '#a5d6a0', W: '#ffd0dd', P: '#ff8fae', D: '#ea6790', Z: '#8a6e68' }, rows: ['...Z..Z..Z...', '..ZPZZPZZPZ..', '..ZPPZPPZPPZ.', '..ZPWPPPPPDZ.', '..ZPWPPPPPDZ.', '..ZPWPPPPPDZ.', '..ZPPPPPPDDZ.', '...ZPPPPDDZ..', '.ZZ.ZZGZZZZZ.', 'ZGGZ.ZGZ.ZGGZ', 'ZGHGZZGZZGHGZ', '.ZGHGZGZGHGZ.', '..ZGGGGGGGZ..', '...ZZZZZZZ...'] }
 ];
 // ----- なかよし度とおみやげ -----
-// 開いた日に+1、「今日を閉じる」で+1。ぼうけんを1日1回クリアで+3。15たまると、めんだこがおみやげを持ってくる。余った分は次にもちこし
-const PAL_KEY = 'daily_mendako_v1', PAL_NEED = 15;
+// 開いた日に+1、「今日を閉じる」で+1。ぼうけんを1日1回クリアで+3。10たまると、めんだこがおみやげを持ってくる。余った分は次にもちこし
+const PAL_KEY = 'daily_mendako_v1', PAL_NEED = 10;
 const ACHIEVED_KEY = 'daily_md_achieved_v1';   // 最後に達成した時刻（ポモドーロ・今日を閉じる）
 function markAchieved() { save(ACHIEVED_KEY, Date.now()); }
-// 全部そろったときにつくリボン（ピンク／赤に白い水玉）
+// めんだこの頭につけるもの（11×7ドット）。りぼんはもらうとつけられる。ティアラは全部そろったとき
+const RIB_ROWS = ['.OO.....OO.', 'ORRO...ORRO', 'ORRROOORRRO', 'ORRDOKODRRO', 'ORRROOORRRO', 'ORRO...ORRO', '.OO.....OO.'], RIB_O = '#8a6e68';
 const RIBBONS = {
-  pink: { name: 'ピンク', pal: { R: '#ff86a8', D: '#e35d86', K: '#ffd6e3', O: '#8a6e68' }, rows: ['.OOO...OOO.', 'ORRROOORRRO', 'ORDDOKODDRO', 'ORRROKORRRO', '.OOO.O.OOO.'] },
-  dot: { name: '水玉', pal: { R: '#e65a5a', D: '#c94444', W: '#ffffff', K: '#ffc0c0', O: '#8a6e68' }, rows: ['.OOO...OOO.', 'ORWROOORWRO', 'ORDDOKODDRO', 'OWRROKORRWO', '.OOO.O.OOO.'] }
+  coral: { name: 'ピンク', pal: { R: '#ff9db8', D: '#ec7597', K: '#ffd3df', O: RIB_O }, rows: RIB_ROWS },
+  stone: { name: '水玉', pal: { R: '#ee5f6c', D: '#cc4555', W: '#ffffff', K: '#ffb3b8', O: RIB_O }, rows: ['.OO.....OO.', 'ORWO...OWRO', 'ORRROOORRRO', 'OWRDOKODRWO', 'ORRROOORRRO', 'ORWO...OWRO', '.OO.....OO.'] },
+  glass: { name: 'チェック', pal: { R: '#8fcdea', D: '#5fa9cc', W: '#eefaff', K: '#d5f0fb', O: RIB_O }, rows: ['.OO.....OO.', 'OWRO...ORWO', 'ORWROOORWRO', 'OWDWOKOWDWO', 'ORWROOORWRO', 'OWRO...ORWO', '.OO.....OO.'] },
+  float: { name: 'ハート', pal: { R: '#cdb4f2', D: '#a88add', K: '#ff7f9f', O: RIB_O }, rows: ['.OO.....OO.', 'ORRO...ORRO', 'ORROKOKORRO', 'ORDOKKKODRO', 'ORRROKORRRO', 'ORRO.O.ORRO', '.OO.....OO.'] },
+  lace: { name: '白', pal: { R: '#ffffff', D: '#e8dff0', P: '#ffb9cb', K: '#ffb9cb', O: RIB_O }, rows: ['.OO.....OO.', 'OPPO...OPPO', 'OPRROOORRPO', 'OPRDOKODRPO', 'OPRROOORRPO', 'OPPO...OPPO', '.OO.....OO.'] },
+  lemonrib: { name: 'レモン', pal: { R: '#ffe27a', W: '#fffbe6', K: '#fff0b0', O: RIB_O }, rows: ['.OO.....OO.', 'ORRO...ORRO', 'OWWWOOOWWWO', 'ORRROKORRRO', 'OWWWOOOWWWO', 'ORRO...ORRO', '.OO.....OO.'] },
+  tiara: { name: 'ティアラ', pal: { Y: '#ffd95e', P: '#ff8fae', W: '#fff8d8', O: RIB_O }, rows: ['....OYO....', '.O.OYPYO.O.', 'OYOYYYYYOYO', 'OYWYYPYYWYO', '.OOOOOOOOO.'] }
 };
 const DECO_MAX = 5;
 const Pal = {
@@ -3772,6 +3795,9 @@ const Pal = {
     const now = all.filter(g => g.season === Garden.season()), list = now.length && Math.random() < 0.35 ? now : all;
     return list[Math.floor(Math.random() * list.length)];
   },
+  // つけられるりぼんと、今つけているりぼん（前の版の名前 pink・dot も読める）
+  ribs() { return Object.keys(RIBBONS).filter(k => k === 'tiara' ? this.st.crown : this.st.got[k]); },
+  wearing() { const v = { pink: 'coral', dot: 'stone' }[this.st.ribbon] || this.st.ribbon, a = this.ribs(); return v === 'none' ? null : a.includes(v) ? v : a[0] || null; },
   // 庭に飾っているおみやげ（まだ選んでいなければ、持っているものを前から飾る）
   deco() { return (this.st.deco || GIFTS.filter(g => this.st.got[g.id]).map(g => g.id)).filter(id => this.st.got[id]).slice(0, DECO_MAX); },
   toggleDeco(id) {
@@ -3786,10 +3812,10 @@ const Pal = {
     const gift = this.pendingGift();
     if (!gift) return null;
     const isNew = !this.st.got[gift.id];
-    if (isNew) { const a = this.deco(); this.st.got[gift.id] = todayStr(); if (a.length < DECO_MAX) this.st.deco = [...a, gift.id]; }   // 新しいものは、あいていれば庭に飾る
+    if (isNew) { const a = this.deco(); this.st.got[gift.id] = todayStr(); if (a.length < DECO_MAX) this.st.deco = [...a, gift.id]; if (RIBBONS[gift.id] && this.st.ribbon !== 'none') this.st.ribbon = gift.id; }   // りぼんは、すぐつけてみる。新しいものは、あいていれば庭に飾る
     this.st.pending = null; this.add(0);
     const done = GIFTS.every(g => this.st.got[g.id]);
-    if (done && !this.st.crown) { this.st.crown = true; setTimeout(() => toast('おみやげが全部そろいました！ めんだこにリボンがつきました'), 2900); }
+    if (done && !this.st.crown) { this.st.crown = true; this.st.ribbon = 'tiara'; setTimeout(() => toast('おみやげが全部そろいました！ めんだこにティアラがつきました'), 2900); }
     this.save(); renderChest();
     return { gift, isNew };
   }
@@ -3807,7 +3833,7 @@ function renderChest() {
       if (d) { Pal.toggleDeco(d.dataset.deco); return; }
       const b = e.target.closest('[data-rib]');
       if (!b) return;
-      Pal.st.ribbon = b.dataset.rib; Pal.save(); renderChest();
+      Pal.st.ribbon = b.dataset.rib; Pal.save(); renderChest(); if (Garden.g) Garden.frame(performance.now());
     });
   }
   const got = Pal.st.got, n = GIFTS.filter(g => got[g.id]).length, SE = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' };
@@ -3817,14 +3843,14 @@ function renderChest() {
   // もらい方と、今日すんだもの
   const ts = todayStr(), li = (ok, t) => `<li class="${ok ? 'ok' : ''}"><i></i><span>${t}${ok ? '（すんだ）' : ''}</span></li>`;
   $('palHow').innerHTML = `<p>${Pal.st.pending ? '<b>めんだこが おみやげを持っています。</b>押すと受け取れます。' : `<b>あと${PAL_NEED - fr}で、おみやげが1こ届きます。</b>`}</p><ul>${li(Pal.st.visit === ts, 'アプリを開いて、この画面を見る　+1')}${li(Pal.st.closeDay === ts, '「今日を閉じる」を押す　+1')}${li(mazeToday().cleared, 'ぼうけんを1回クリアする　+3')}</ul>`;
-  const deco = Pal.deco();
-  el.innerHTML = (n ? `<p style="grid-column:1/-1;margin:0;font-size:12px">押すと、庭に飾れます（${deco.length}/${DECO_MAX}）</p>` : '') + GIFTS.map(g => got[g.id]
-    ? `<button type="button" class="chest-cell" data-deco="${g.id}" aria-pressed="${deco.includes(g.id)}" title="${g.name}（${got[g.id].replace(/-/g, '/')}）">${deco.includes(g.id) ? '<u>庭</u>' : ''}${giftSvg(g, 30)}<span>${g.name}</span>${g.season ? `<em>${SE[g.season]}</em>` : ''}</button>`
-    : `<div class="chest-cell empty" title="まだ見つけていません"><b>？</b><span>？？？</span></div>`).join('')
-    + (Pal.st.crown ? `<div class="ribbon-pick"><span>リボン</span>${Object.entries(RIBBONS).map(([k, r]) => `<button type="button" data-rib="${k}" class="${(Pal.st.ribbon || 'pink') === k ? 'on' : ''}" aria-pressed="${(Pal.st.ribbon || 'pink') === k}">${giftSvg(r, 18)}${r.name}</button>`).join('')}</div>` : '');
+  const deco = Pal.deco(), ribs = Pal.ribs(), on = Pal.wearing();
+  const wear = ribs.length ? `<div class="ribbon-pick"><span>めんだこの頭に</span>${[...ribs, 'none'].map(k => `<button type="button" data-rib="${k}" class="${(on || 'none') === k ? 'on' : ''}" aria-pressed="${(on || 'none') === k}">${RIBBONS[k] ? giftSvg(RIBBONS[k], 22) + RIBBONS[k].name : 'なし'}</button>`).join('')}</div>` : '';
+  el.innerHTML = (n ? `<p style="grid-column:1/-1;margin:0;font-size:12px">押すと、庭に飾れます（${deco.length}/${DECO_MAX}）</p>` : '') + GIFTS.map((g, i) => (i && GIFTS[i - 1].cat === g.cat ? '' : `<h4 class="chest-cat">${g.cat}<span>${GIFTS.filter(x => x.cat === g.cat && got[x.id]).length}/${GIFTS.filter(x => x.cat === g.cat).length}</span></h4>`) + (got[g.id]
+    ? `<button type="button" class="chest-cell" data-deco="${g.id}" aria-pressed="${deco.includes(g.id)}" title="${g.name}（${got[g.id].replace(/-/g, '/')}）">${deco.includes(g.id) ? '<u>庭</u>' : ''}${giftSvg(g, 34, 17)}<span>${g.name}</span>${g.season ? `<em>${SE[g.season]}</em>` : ''}</button>`
+    : `<div class="chest-cell empty" title="まだ見つけていません"><b>？</b><span>？？？</span></div>`) + (g.cat === 'りぼん' && (GIFTS[i + 1] || {}).cat !== g.cat ? wear : '')).join('');
 }
-const giftSvg = (gf, size) => {
-  const w = gf.rows[0].length, h = gf.rows.length, m = Math.max(w, h);
+const giftSvg = (gf, size, box) => {   // box：わくの大きさ（ドット）。そろえると、どの絵も同じドットの大きさになる
+  const w = gf.rows[0].length, h = gf.rows.length, m = box || Math.max(w, h);
   let r = '';
   gf.rows.forEach((row, y) => [...row].forEach((ch, x) => { const c = gf.pal[ch]; if (ch !== '.' && c) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`; }));
   return `<svg viewBox="${(w - m) / 2} ${(h - m) / 2} ${m} ${m}" width="${size}" height="${size}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
@@ -4818,11 +4844,12 @@ const Garden = {
     drawRows(g, f, pal, x0, y0);
     if (this.md.zzz && !RM) {   // うとうとの「Z」がふわっと上がる
       const k = (t % 2400) / 2400, zy = y0 - 6 - Math.floor(k * 4);
-      drawRows(g, ['ZZZZ', '...Z', '..Z.', '.Z..', 'ZZZZ'], { Z: isDark ? '#dfe6ff' : '#8a6e68' }, x0 + w - 1 + Math.floor(k * 2), zy);
+      drawRows(g, ['ZZZZ', '...Z', '..Z.', '.Z..', 'ZZZZ'], { Z: isDark ? '#dfe6ff' : '#8a6e68' }, x0 + w + (Pal.wearing() ? 3 : -1) + Math.floor(k * 2), zy);
     }
-    if (Pal.st.crown) { const r = RIBBONS[Pal.st.ribbon] || RIBBONS.pink; drawRows(g, r.rows, r.pal, x0 + Math.floor(w / 2) - 5, y0 - 2); }   // 全部集めたらリボン（頭に3ドットかぶせる）
+    const rib = Pal.wearing();
+    if (rib) { const r = RIBBONS[rib]; drawRows(g, r.rows, r.pal, rib === 'tiara' ? x0 + Math.floor(w / 2) - 5 : x0 + w - 10, y0 - (rib === 'tiara' ? 3 : 2)); }   // りぼんは右の耳に、ティアラはまん中に
     if (!this.game && !mazeToday().cleared && !Pal.pendingGift() && t > this.md.sayUntil && !this.md.zzz && !moodLow(recentMood()) && (RM || Math.floor(t / 500) % 6 < 4)) {   // 今日のぼうけんに誘いたそう
-      drawRows(g, ['WWWWW', 'WPPPW', 'WPPPW', 'WPPPW', 'WWPWW', 'WWWWW', 'WWPWW', 'WWWWW', '..W..'].map(r => r), { W: '#fffaf2', P: '#f27c90' }, x0 + w - 2, y0 - 9);
+      drawRows(g, ['WWWWW', 'WPPPW', 'WPPPW', 'WPPPW', 'WWPWW', 'WWWWW', 'WWPWW', 'WWWWW', '..W..'].map(r => r), { W: '#fffaf2', P: '#f27c90' }, x0 + w + (rib ? 1 : -2), y0 - (rib ? 11 : 9));
     }
     const gf = Pal.pendingGift();
     if (gf) {   // おみやげを持って待っている

@@ -584,23 +584,34 @@
     .md-talk>div{display:flex;gap:6px;margin-left:auto}
     .md-talk button,.gm-top button{min-height:38px;padding:4px 11px;border:2px solid var(--px-edge-soft);background:var(--sage-page);font-family:var(--px-font);font-size:13px;white-space:nowrap}
     .md-talk .main{border-color:var(--px-edge);background:var(--sage-accent);color:var(--on-accent)}
-    /* ぼうけん（ゲームの画面）：時計とタブをかくして、広く使う */
-    .in-game .dashboard-header,.in-game .view-tabs{display:none}
-    .game-view{display:flex;flex-direction:column;flex:1 1 0;gap:5px;width:100%;min-height:0}
-    .gm-top{display:flex;flex:none;align-items:center;gap:10px;min-height:46px}
-    .gm-top button{flex:none}
-    .gm-top p{flex:1;min-width:0;margin:0;font-size:min(12px,calc(15px/var(--z,1)));line-height:1.5}
-    .gm-stage{display:flex;flex:1 1 0;align-items:center;justify-content:center;min-height:0;overflow:hidden;border-width:0!important;box-shadow:none!important;background:transparent!important}
+    /* ぼうけん（ゲームの画面）：画面全部を使い、ボタンは上に重ねる */
+    .game-view{position:fixed;inset:0;z-index:35;overflow:hidden;background:#1c2c1c;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+    .dashboard-shell .game-view .gm-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border:0!important;box-shadow:none!important;background:transparent}
+    .gm-top{position:absolute;z-index:2;top:max(calc(8px/var(--z,1)),env(safe-area-inset-top));left:max(calc(8px/var(--z,1)),env(safe-area-inset-left));right:calc(8px/var(--z,1));display:flex;align-items:flex-start;gap:calc(8px/var(--z,1));pointer-events:none}
+    .gm-top>*,.gm-top button{pointer-events:auto}
+    .dashboard-shell .gm-top button,.dashboard-shell .gm-act button{flex:none;min-height:calc(44px/var(--z,1));padding:0 calc(12px/var(--z,1));border:2px solid rgba(255,255,255,.85);background:rgba(30,24,44,.62);color:#fff;font-family:var(--px-font);font-size:calc(14px/var(--z,1));white-space:nowrap}
+    .gm-top p,.gm-hint{margin:0;padding:calc(5px/var(--z,1)) calc(9px/var(--z,1));background:rgba(30,24,44,.62);color:#fff;font-size:calc(13px/var(--z,1));line-height:1.45}
+    .gm-top p{flex:0 1 auto;min-width:0;min-height:calc(44px/var(--z,1));pointer-events:none}
+    .dashboard-shell .gm-top .gm-q{width:calc(44px/var(--z,1));margin-left:auto;padding:0}
+    .gm-hint{position:absolute;z-index:2;top:calc(64px/var(--z,1) + env(safe-area-inset-top));left:50%;width:max-content;max-width:calc(100% - 20px);transform:translateX(-50%);transition:opacity .3s;pointer-events:none}
+    .gm-hint.off{opacity:0}
+    .game-view .md-pad-row{position:absolute;z-index:2;left:max(calc(14px/var(--z,1)),env(safe-area-inset-left));right:max(calc(14px/var(--z,1)),env(safe-area-inset-right));bottom:max(calc(16px/var(--z,1)),env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;margin:0;pointer-events:none}
+    .game-view .md-pad{grid-template-columns:repeat(3,calc(50px/var(--z,1)));grid-template-rows:repeat(3,calc(50px/var(--z,1)));pointer-events:auto}
+    .dashboard-shell .game-view .md-pad button,.dashboard-shell .game-view .md-jump{border-color:rgba(255,255,255,.9);background:rgba(255,255,255,.3);color:#fff;box-shadow:none;pointer-events:auto}
+    .game-view .md-pad .pad-mid{background:rgba(255,255,255,.18)}
+    .game-view .md-pad .pad-up i{border-bottom-color:#fff}
+    .game-view .md-pad .pad-down i{border-top-color:#fff}
+    .game-view .md-pad .pad-left i{border-right-color:#fff}
+    .game-view .md-pad .pad-right i{border-left-color:#fff}
+    @media (hover:hover) and (pointer:fine){.game-view .md-pad,.game-view .md-jump{display:none!important}.game-view .md-pad-row{justify-content:flex-end}}   /* パソコンは矢印キーとクリックで動かす */
+    .dashboard-shell .game-view .md-pad button.on,.dashboard-shell .game-view .md-jump.on{background:rgba(255,255,255,.62)}
+    .dashboard-shell .game-view .md-jump{width:calc(106px/var(--z,1));height:calc(106px/var(--z,1));background:rgba(242,127,144,.6);font-size:calc(16px/var(--z,1));text-shadow:0 1px 0 rgba(60,30,40,.6)}
+    .game-view .pg-canvas{outline:none}
+    .gm-act{display:flex;flex-direction:column;gap:calc(8px/var(--z,1));pointer-events:auto}
+    .in-game #saveStatus{position:fixed;top:calc(118px/var(--z,1));font-size:calc(14px/var(--z,1));padding:calc(7px/var(--z,1)) calc(12px/var(--z,1))}
+    @media (max-height:450px){.in-game #saveStatus{top:calc(64px/var(--z,1))}.gm-hint{top:auto;bottom:calc(10px/var(--z,1))}}
     .gm-wrap{position:relative;line-height:0}
-    .gm-stage .gm-wrap{border:2px solid var(--px-edge)}
     .gm-wrap .md-say{line-height:1.4}
-    .game-view .md-pad-hint{flex:none;min-height:3em;margin:0;font-size:min(12px,calc(15px/var(--z,1)));line-height:1.5}
-    .game-view .md-pad-row{flex:none;margin:0;padding-bottom:4px}
-    .game-view .md-pad{grid-template-columns:repeat(3,calc(48px/var(--z,1)));grid-template-rows:repeat(3,calc(48px/var(--z,1)))}   /* 文字を大きくしても、遊ぶ画面がせまくならないように */
-    .game-view .md-jump{width:calc(104px/var(--z,1));height:calc(104px/var(--z,1));font-size:min(14px,calc(17px/var(--z,1)))}
-    .in-game #saveStatus{top:54px}
-    .game-view .md-side{display:flex;flex-direction:column;gap:6px;align-items:center}
-    .game-view .md-exit{margin:0;min-height:38px;white-space:nowrap}
     .md-pad{display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);flex:none;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
     .md-pad button{display:flex;align-items:center;justify-content:center;padding:0;border:2px solid var(--px-edge);background:var(--sage-page);box-shadow:2px 2px 0 var(--px-shadow);touch-action:none}
     .md-pad button.on{transform:translate(2px,2px);box-shadow:none;background:var(--sage-accent)}
@@ -1066,9 +1077,9 @@
 
     <!-- ぼうけん（ゲームの画面）：庭のめんだこに話しかけると、ここに来る -->
     <section id="gameView" class="game-view hidden" aria-label="めんだこのぼうけん">
-      <div class="gm-top"><button data-act="gamehome">庭に帰る</button><p id="mdArea" class="md-area" aria-live="polite"></p></div>
+      <div class="gm-top"><button data-act="gamehome">庭に帰る</button><p id="mdArea" aria-live="polite"></p><button class="gm-q" data-act="gamehint" aria-label="あそび方を見る">？</button></div>
       <div id="gameStage" class="gm-stage"></div>
-      <p id="mdHint" class="md-pad-hint"></p>
+      <p id="mdHint" class="gm-hint off" role="status"></p>
       <div class="md-pad-row">
             <div class="md-pad" role="group" aria-label="めんだこを動かす">
               <button type="button" class="pad-up" data-pad="up" aria-label="上へ・入口に入る"><i></i></button>
@@ -1077,7 +1088,7 @@
               <button type="button" class="pad-right" data-pad="right" aria-label="右へ歩く"><i></i></button>
               <button type="button" class="pad-down" data-pad="down" aria-label="しゃがむ・足場からおりる"><i></i></button>
             </div>
-            <div class="md-side"><button type="button" id="mazeExit" class="md-exit hidden">迷路を出る</button><button type="button" id="mazeRetry" class="md-exit hidden">はじめから</button></div>
+            <div class="gm-act"><button type="button" id="mazeRetry" class="hidden">はじめから</button><button type="button" id="mazeExit" class="hidden">迷路を出る</button></div>
             <button type="button" id="mdJump" class="md-jump" data-pad="jump">ジャンプ</button>
       </div>
     </section>
@@ -2669,6 +2680,7 @@ Object.assign(actions, {
   medsheet: () => medSheet(),
   gamestart: () => Garden.startGame(),
   gamehome: () => Garden.goHome(),
+  gamehint: () => Garden.showHint(),
   mdmore: () => Garden.react(),
   moodEmojiDel: a => withUndo('気分の顔を外しました', ['health'], () => { health.moodEmojis.splice(+a, 1); saveHealth(); }),
   cmood: a => { addMoodRecord(closeTargetDay(), a); renderClose(); },
@@ -3925,7 +3937,7 @@ const Garden = {
   md: { x: 84, tx: 84, loveUntil: 0, sparkleUntil: 0, restStart: 0, zzz: false, manualUntil: 0, fast: false, crouch: false, placed: false, stepAt: 0, steps: 0, restUntil: 0, sayUntil: 0, base: 54, blinkAt: 0, blinkEnd: 0, hop: 0, happyUntil: 0, sayTimer: null, lastLine: '', fx: 84, fy: 54, vy: 0, air: false, landAt: 0, groundAt: 0, dir: 0, aim: null, drop: null },
   fx: [],   // ハートや汗などの小さな飛び出し
   forceSeason: '', forceTime: '',
-  area: 0, fadeAt: 0, maze: null, mazeData: null, mazeRepeat: null, lastT: 0, safeX: null, game: false, off: 0, gameArea: 0, homeX: null,   // 見本用（ふだんは空＝今の季節・時間）
+  area: 0, fadeAt: 0, maze: null, mazeData: null, mazeRepeat: null, lastT: 0, safeX: null, game: false, off: 0, down: 0, k: 1, mx: 0, gameArea: 0, homeX: null,   // 見本用（ふだんは空＝今の季節・時間）
 
   mount() {
     const el = $(this.game ? 'gameStage' : 'garden');
@@ -3990,12 +4002,12 @@ const Garden = {
     const m = this.md;
     this.mount(); this.game = true; this.homeX = m.x; this.area = this.gameArea;
     showMain('game'); this.mount(); this.resize();
-    const f = 6;   // 左はしは、どの場所も何も置いていない
+    const f = this.bounds()[0] + 3;   // 左はしは、どの場所も何も置いていない
     Object.assign(m, { x: f, fx: f, tx: f, base: GROUND, fy: GROUND, vy: 0, air: false, dir: 0, aim: null, crouch: false, sayUntil: 0, manualUntil: performance.now() + 3000 });
     this.el.querySelector('.md-say').classList.add('hidden'); this.safeX = null; this.fx = []; this.bubbles = []; this.fadeAt = performance.now();
     if (this.doorToday().area === this.area && !mazeToday().found) { mazeSave({ found: true }); toast('今日の迷路の入口を見つけた！'); }
     if (!this.ro) { this.ro = new ResizeObserver(() => { if (this.game && this.el.clientHeight) this.resize(); }); this.ro.observe(this.el); }   // 広さが変わったら合わせなおす
-    this.updateAreaLabel(); this.frame(performance.now()); this.start(); this.cv.focus({ preventScroll: true });
+    this.updateAreaLabel(); this.showHint(); this.frame(performance.now()); this.start(); this.cv.focus({ preventScroll: true });
   },
   leaveGame() {   // 庭の状態にもどす
     if (!this.game) return;
@@ -4016,7 +4028,8 @@ const Garden = {
     $('mdAsk').textContent = !on ? (v.cleared || n ? `今日のぼうけん：迷路 ${v.cleared ? '★'.repeat(v.stars || 1) + '☆'.repeat(3 - (v.stars || 1)) : 'まだ'}・きらきら ${n}/10` : 'めんだこを押して、話しかけてみよう')
       : moodLow(recentMood()) ? 'のんびりでも いいよ。ぼうけん 行く？' : v.cleared ? 'もういっかい、ぼうけん 行く？' : pick(['いっしょに ぼうけん 行こう？', `迷路は「${k}」だって。行ってみる？`]);
   },
-  bounds() { return [Pal.pendingGift() ? 16 : 3, GW - 21]; },
+  wx(f) { return this.mx + f * (GW - this.mx * 2); },   // 0〜1の場所を、遊ぶ範囲の中のドットに
+  bounds() { return [this.mx + (!this.game && Pal.pendingGift() ? 16 : 3), GW - 21 - this.mx]; },
   // ----- マップ -----
   world() { return WORLD[isDark ? 'sea' : 'land']; },
   areaId() { return this.world()[this.area][0]; },
@@ -4025,7 +4038,7 @@ const Garden = {
   layoutItems() {
     return (MAP_LAYOUTS[this.areaId()] || []).filter(it => PROPS[it.p]).map(it => {
       const rows = PROPS[it.p], w = rows[0].length, h = rows.length, b = this.propBottom(it.y);
-      return { it, rows, x: Math.round(it.x * GW - w / 2), y: b - h + 1, w, h, b };
+      return { it, rows, x: Math.round(this.wx(it.x) - w / 2), y: b - h + 1, w, h, b };
     }).sort((a, b) => a.b - b.b);
   },
   drawProps(g) {   // 入口と、足場に変わった小物（池など）は別に描く
@@ -4037,20 +4050,20 @@ const Garden = {
   entrance() {
     const d = this.doorToday(); if (!this.game || d.area !== this.area) return null;
     const [c, h, ship] = TERRAIN[this.areaId()].door[d.spot], rows = isDark ? TERRAIN_ART.cave : PROPS['迷路の入口'];
-    const w = ship ? 10 : rows[0].length, hh = ship ? 12 : rows.length, cx = Math.max(12, Math.min(GW - 13, Math.round(c * GW))), b = GROUND - h;
+    const w = ship ? 10 : rows[0].length, hh = ship ? 12 : rows.length, cx = Math.max(12, Math.min(GW - 13, Math.round(this.wx(c)))), b = GROUND - h;
     return { cx, x: cx - Math.floor(w / 2), y: b - hh + (h ? 0 : -3), b, w, h: hh, ship, rows };
   },
   nearEntrance() { const e = this.entrance(); return e && !this.md.air && Math.abs(this.md.base - e.b) < 3 && Math.abs(this.md.x + 8.5 - e.cx) <= 8 ? e : null; },
   // ----- 足場 -----
   // 動く足場の、今のずれ
-  slide(p, t) { return p[4] && !RM ? Math.sin(t / 1500) * p[4] : 0; },
+  slide(p, t) { return p[4] && !RM ? Math.sin(t / 1500) * p[4] * this.k : 0; },
   // いま乗れる所の一覧。top：足もとの高さ
   surfaces(t) {
     if (!this.game) return [];   // 庭は平ら
-    const T = TERRAIN[this.areaId()], box = (p, solid) => { const c = p[0] * GW + this.slide(p, t); return { x0: c - p[1] / 2, x1: c + p[1] / 2, top: GROUND - p[2], solid, kind: p[3], p }; };
-    return [...(T.solid || []).map(p => box(p, true)), ...(T.plat || []).map(p => box(p, false)), ...(T.spring || []).map(p => ({ x0: p[0] * GW - 5, x1: p[0] * GW + 5, top: GROUND - 4, spring: true }))];
+    const T = TERRAIN[this.areaId()], box = (p, solid) => { const c = this.wx(p[0]) + this.slide(p, t), w = p[1] * this.k; return { x0: c - w / 2, x1: c + w / 2, top: GROUND - p[2], solid, kind: p[3], p }; };
+    return [...(T.solid || []).map(p => box(p, true)), ...(T.plat || []).map(p => box(p, false)), ...(T.spring || []).map(p => ({ x0: this.wx(p[0]) - 5, x1: this.wx(p[0]) + 5, top: GROUND - 4, spring: true }))];
   },
-  inGap(cx) { const g = this.game && TERRAIN[this.areaId()].gap; return !!g && cx > g[0] * GW && cx < g[1] * GW; },
+  inGap(cx) { const g = this.game && TERRAIN[this.areaId()].gap; return !!g && cx > this.wx(g[0]) && cx < this.wx(g[1]); },
   // 足の左右のはし（からだより少し内側）
   feet(x) { return [x + 4, x + 13]; },
   // その場所で、足もと（fy）より下にある、いちばん高い床
@@ -4075,6 +4088,10 @@ const Garden = {
     if (this.doorToday().area === next && !mazeToday().found) { mazeSave({ found: true }); toast('今日の迷路の入口を見つけた！'); }
     this.updateAreaLabel();
   },
+  showHint() {   // あそび方：はじめと「？」を押したときに出て、少ししたら消える
+    const h = $('mdHint'); h.classList.remove('off'); clearTimeout(this.hintTimer);
+    this.hintTimer = setTimeout(() => h.classList.add('off'), 6000);
+  },
   updateAreaLabel() {
     if (!this.game) { if ($('mdAnswer').classList.contains('hidden')) this.ask(false); return; }
     const el = $('mdArea'), z = this.maze, v = mazeToday(), hint = $('mdHint');
@@ -4084,14 +4101,15 @@ const Garden = {
       const k = MAZE_KINDS.find(x => x.id === z.kind);
       el.innerHTML = `<b>${k.name}</b>　歩数 ${z.steps}/${z.par}<br>きらきら ${z.got.size}/5　鍵 ${z.hasKey ? '✔' : '－'}　宝石 ${z.gemTaken ? '✔' : '－'}`;
       const how = z.gemTaken ? `クリア！ ${'★'.repeat(z.stars)}${'☆'.repeat(3 - z.stars)}` : `${k.hint}<br>★は、クリア・きらきら全部・歩数${z.par}以内。`;
-      if (hint.innerHTML !== how) hint.innerHTML = how;
+      if (hint.innerHTML !== how) { hint.innerHTML = how; if (z.gemTaken) this.showHint(); }
     } else {
       const d = this.doorToday(), where = v.found || d.area === this.area ? this.world()[d.area][1] : 'どこかな？', n = (v.bits || []).length;
       el.innerHTML = `<b>${this.areaName()}</b>（${this.area + 1}/5）　きらきら ${n}/10<br>今日の迷路：<b>${where}</b>${v.cleared ? `　${'★'.repeat(v.stars || 1)}${'☆'.repeat(3 - (v.stars || 1))}` : ''}`;
-      hint.innerHTML = this.entrance() ? '入口の前で ↑ を押すと、迷路に入れるよ。' : '←→ で歩く、ジャンプで足場へ。↓ で足場からおりる。<br>はしまで行くと、となりの場所へ。';
+      hint.innerHTML = this.entrance() ? '入口の前で ↑ を押すか、入口を押すと、迷路に入れるよ。' : (tdTouch.matches ? '←→ で歩く、ジャンプで足場へ。↓ で足場からおりる。' : '矢印キーで歩く、スペースか ↑ でジャンプ、↓ でおりる。') + '<br>はしまで行くと、となりの場所へ。';
     }
   },
   drawMiniMap(g) {
+    g.save(); g.translate(0, Math.min(this.off - 12, Math.round(62 * VH / Math.max(1, this.el.clientHeight * tdZoom()))));
     const n = this.world().length, x0 = GW - n * 6 - 2;
     for (let i = 0; i < n; i++) {
       g.fillStyle = i === this.area ? '#f27c90' : (isDark ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.8)');
@@ -4099,6 +4117,7 @@ const Garden = {
       g.fillStyle = isDark ? 'rgba(0,0,0,.35)' : 'rgba(138,110,104,.45)'; g.fillRect(x0 + i * 6, 5, 5, 1);
     }
     if (mazeToday().found) { g.fillStyle = '#f6cf5a'; g.fillRect(x0 + this.doorToday().area * 6 + 1, 6, 3, 2); }   // 見つけた入口のしるし
+    g.restore();
   },
   // ----- 迷路 -----
   mazeCleared() { return !!mazeToday().cleared; },
@@ -4111,12 +4130,12 @@ const Garden = {
     const k = MAZE_KINDS.find(x => x.id === z.kind);
     Object.assign(this.md, { crouch: false, fast: false, dir: 0, aim: null }); this.fadeAt = performance.now();
     if (!mazeToday().found) mazeSave({ found: true });
-    this.updateAreaLabel(); toast(`今日は「${k.name}」！`);
+    this.resize(); this.updateAreaLabel(); this.showHint(); toast(`今日は「${k.name}」！`);
   },
   exitMaze() {
     if (!this.maze) return;
     clearInterval(this.mazeRepeat); this.mazeRepeat = null;
-    this.maze = null; this.fadeAt = performance.now();
+    this.maze = null; this.fadeAt = performance.now(); if (this.game) this.resize();
     const e = this.entrance(), [lo, hi] = this.bounds(), m = this.md;
     if (e) { m.x = m.tx = m.fx = Math.max(lo, Math.min(hi, Math.round(e.cx - 8.5))); m.base = m.fy = e.b; m.air = false; }
     m.restStart = performance.now(); m.manualUntil = m.restStart + 3000;
@@ -4171,8 +4190,9 @@ const Garden = {
   },
   mazeCam(t = performance.now()) {
     const z = this.maze, mw = z.W * 8, mh = z.H * 8, [x, y] = this.mazePos(t);
-    const cx = mw <= GW ? -Math.floor((GW - mw) / 2) : Math.max(0, Math.min(mw - GW, Math.round(x * 8) + 4 - Math.floor(GW / 2)));
-    const cy = mh <= VH ? -Math.floor((VH - mh) / 2) : Math.max(0, Math.min(mh - VH, Math.round(y * 8) + 4 - Math.floor(VH / 2)));
+    const top = this.down > 20 ? Math.round(this.down * .3) : 0, vh = VH - (this.down > 20 ? this.down : 0) - top, mx = this.mx;   // ボタンと、上の表示をよけた高さ
+    const cx = mw <= GW ? -Math.floor((GW - mw) / 2) : Math.max(-mx, Math.min(mw - GW + mx, Math.round(x * 8) + 4 - Math.floor(GW / 2)));
+    const cy = mh <= vh ? -top - Math.floor((vh - mh) / 2) : Math.max(-top - 4, Math.min(mh - vh + 4, Math.round(y * 8) + 4 - top - Math.floor(vh / 2)));
     return [cx, cy];
   },
   drawMaze(g, t) {
@@ -4181,7 +4201,8 @@ const Garden = {
     g.fillStyle = sea ? '#13274e' : '#3f6f35'; g.fillRect(0, 0, GW, VH);
     const floor = MAZE_TILES[sea ? '床（船）' : '床（森）'], wall = MAZE_TILES[sea ? '壁（船）' : '壁（森）'];
     const tile = (rows, x, y, pal = MAP_COLORS) => drawRows(g, rows, pal, Math.round(x * 8) - cx, Math.round(y * 8) - cy);
-    for (let y = 0; y < z.H; y++) for (let x = 0; x < z.W; x++) {
+    for (let y = Math.floor(cy / 8); y <= (cy + VH) / 8; y++) for (let x = Math.floor(cx / 8); x <= (cx + GW) / 8; x++) {
+      if (y < 0 || x < 0 || y >= z.H || x >= z.W) { tile(wall, x, y); continue; }
       const sx = x * 8 - cx, sy = y * 8 - cy;
       if (sx < -8 || sy < -8 || sx > GW || sy > VH) continue;
       tile(z.g[y][x] ? wall : floor, x, y);
@@ -4191,6 +4212,7 @@ const Garden = {
       else if (c === 's') tile(A.sw, x, y);
       else if (c === 'R' || c === 'B') tile((c === 'R') !== z.sw ? A.fence : A.fenceOpen, x, y, { C: c === 'R' ? '#e8485f' : '#2f7fd6' });
     }
+    if (z.H * 8 < VH) { g.fillStyle = 'rgba(10,20,20,.38)'; const x0 = -cx, y0 = -cy, w = z.W * 8, h = z.H * 8; g.fillRect(0, 0, GW, y0); g.fillRect(0, y0 + h, GW, VH - y0 - h); if (x0 > 0) { g.fillRect(0, y0, x0, h); g.fillRect(x0 + w, y0, GW - x0 - w, h); } }   // 迷路の外は暗く
     tile(MAZE_TILES['出口'], 1, 1);
     if (!z.doorOpen) tile(MAZE_TILES['扉'], z.door[0], z.door[1]);
     if (!z.hasKey) { g.fillStyle = 'rgba(60,40,40,.6)'; g.fillRect(z.key[0] * 8 - cx, z.key[1] * 8 + 1 - cy, 8, 6); g.fillRect(z.key[0] * 8 + 1 - cx, z.key[1] * 8 - cy, 6, 8); }   // 床の色にまぎれないように
@@ -4259,14 +4281,23 @@ const Garden = {
   // くっきり見えるよう、1ドットが画面の整数ピクセルになる大きさで表示する
   resize() {
     const z = parseFloat(getComputedStyle($('dashCard')).getPropertyValue('--z')) || 1, dpr = window.devicePixelRatio || 1;
-    const w = (this.el.clientWidth || 260) - (this.game ? 4 : 0), hh = this.game ? Math.max(120, this.el.clientHeight - 4) : 0;
-    let s = Math.max(1, Math.floor(w * z * dpr / 128));
-    if (this.game) s = Math.max(1, Math.min(s, Math.floor(hh * z * dpr / 88)));
-    GW = Math.min(this.game ? 142 : 9999, Math.max(128, Math.floor(w * z * dpr / s)));   // すき間が出ないよう、絵のほうを数ドット広げる
-    VH = this.game ? Math.max(88, Math.min(112, Math.floor(hh * z * dpr / s))) : GH; this.off = VH - GH;
-    const m = this.md, maxX = GW - 21;
-    if (!m.placed) { m.x = m.tx = Math.round(GW * 0.66); m.placed = true; }
-    m.x = m.fx = Math.min(m.x, maxX); m.tx = Math.min(m.tx, maxX);
+    let w = this.el.clientWidth || 260, s = Math.max(1, Math.floor(w * z * dpr / 128));
+    this.down = 0; this.k = 1; this.mx = 0;
+    if (this.game) {   // 画面全部を使う。たて長では、ボタンの下じきになる分だけ地面の下（土）を描く
+      const W = w * z * dpr, H = (this.el.clientHeight || 400) * z * dpr, pad = 172 * dpr, tall = H > W * 1.05, touch = tdTouch.matches;
+      const side = touch && !tall ? 176 * dpr : 0;   // 横長では、左右のボタンの分だけ遊ぶ範囲を内側に寄せる
+      if (this.maze) s = tall ? Math.max(1, Math.floor(Math.min((H - pad - 56 * dpr) / 104, W / 72))) : Math.max(1, Math.floor(Math.min(H / 88, (W - side * 2) / 72)));
+      else s = Math.max(1, Math.floor(tall ? Math.min(W / 128, (H - (touch ? pad : 0)) / 88) : Math.min((W - side * 2) / 128, H / 100)));
+      GW = Math.max(this.maze ? 60 : 128, Math.ceil(W / s)); VH = Math.ceil(H / s);
+      this.mx = Math.round(side / s); this.k = Math.max(1, (GW - this.mx * 2) / 142);                                   // 横に広い画面では、足場の幅と歩く速さも同じだけ広げる
+      this.down = tall && touch ? Math.min(Math.round(pad / s), VH - 88) : Math.max(4, Math.min(Math.round(VH * .16), VH - 88));
+      this.off = VH - GH - this.down;
+      if (!this.maze) {   // 画面の向きが変わったら、同じあたりに立ちなおす
+        const m = this.md, r = this.bounds(), o = this.range;
+        if (o && (o[0] !== r[0] || o[1] !== r[1])) { m.x = m.fx = m.tx = Math.round(r[0] + (m.x - o[0]) / (o[1] - o[0]) * (r[1] - r[0])); m.aim = null; this.safeX = null; if (this.inGap(m.x + 8.5)) m.x = m.fx = m.tx = r[0] + 3; }
+        this.range = r;
+      }
+    } else { GW = Math.max(128, Math.floor(w * z * dpr / s)); VH = GH; this.off = 0; }   // すき間が出ないよう、絵のほうを数ドット広げる
     if (this.buf.width !== GW) this.buf.width = GW;
     if (this.buf.height !== VH) this.buf.height = VH;
     if (this.cv.width !== GW * s || this.cv.height !== VH * s) { this.cv.width = GW * s; this.cv.height = VH * s; }
@@ -4575,7 +4606,7 @@ const Garden = {
         const ahead = m.fx + dir * 4, goal = m.aimY === null ? null : this.surfaces(t).filter(q => !q.spring && m.aim + 8.5 > q.x0 - 2 && m.aim + 8.5 < q.x1 + 2 && q.top < m.fy - 4 && q.top > m.fy - 18 && m.aimY < m.fy - 5).sort((a, b) => a.top - b.top)[0];
         const f = this.floorAt(ahead, m.fy, t);
         if (dir && (this.blocked(ahead, m.fy, t) || !f)) this.jump(t);
-        else if (goal && Math.abs(d) < 17 && (m.tries = (m.tries || 0) + 1) <= 3) this.jump(t);
+        else if (goal && Math.abs(d) < 17 * this.k && (m.tries = (m.tries || 0) + 1) <= 3) this.jump(t);
         else if (!dir) { m.aim = null; m.tx = Math.round(m.fx); m.restStart = t; if (m.enterOnArrive) { m.enterOnArrive = false; if (this.nearEntrance()) return this.enterMaze(); } }
       }
       if (t - m.aimAt > 9000) m.aim = null;
@@ -4584,7 +4615,7 @@ const Garden = {
     while (left > 0) {   // 細かく刻んで、足場をすりぬけないように
       const h = Math.min(left, 0.012); left -= h;
       if (dir) {
-        const n = Math.max(lo, Math.min(hi, m.fx + dir * (sea ? 34 : 38) * h));
+        const n = Math.max(lo, Math.min(hi, m.fx + dir * (sea ? 34 : 38) * this.k * h));
         if (!this.blocked(n, m.fy, t) || this.blocked(m.fx, m.fy, t)) m.fx = n;   // もし段に重なっていたら、抜け出せるように
       }
       if (m.air) {
@@ -4613,7 +4644,7 @@ const Garden = {
     this.takeBits(t);
   },
   // 庭のきらきら：1つの場所に2こ、1日10こ
-  bits() { return !this.game ? [] : TERRAIN[this.areaId()].star.map((p, i) => ({ id: this.area * 2 + i, x: Math.round(p[0] * GW), y: GROUND - p[1] - 9 })); },
+  bits() { return !this.game ? [] : TERRAIN[this.areaId()].star.map((p, i) => ({ id: this.area * 2 + i, x: Math.round(this.wx(p[0])), y: GROUND - p[1] - 9 })); },
   takeBits(t) {
     const m = this.md, had = mazeToday().bits || [];
     const got = this.bits().filter(b => !had.includes(b.id) && Math.abs(b.x - (m.x + 8.5)) < 9 && b.y > m.base - 17 && b.y < m.base + 2);
@@ -4623,13 +4654,31 @@ const Garden = {
     if (all.length === 10) toast('今日のきらきらを 全部見つけた！');
     this.updateAreaLabel();
   },
+  drawUnder(g) {   // 地面の下：土（海は砂）の中に、石や化石がうまっている
+    if (!this.down) return;
+    const sea = isDark, night = !sea && this.timeOfDay() === 'night', c = x => night ? shade(x, .6) : x, h = this.down;
+    const C = (sea ? ['#a8946a', '#8f7c58', '#756449', '#5d4f3c'] : ['#a9764a', '#946440', '#7d5336', '#66432d']).map(c);
+    for (let y = 0; y < h; y++) {
+      const i = Math.min(3, Math.floor(y / Math.max(8, h / 4))), next = Math.floor((y + 1) / Math.max(8, h / 4)) !== i && C[i + 1];
+      g.fillStyle = C[i]; g.fillRect(0, GH + y, GW, 1);
+      if (next) { g.fillStyle = C[i + 1]; for (let x = y % 2; x < GW; x += 2) g.fillRect(x, GH + y, 1, 1); }
+    }
+    if (!sea) { g.fillStyle = c('#6eae58'); if (this.season() === 'winter') g.fillStyle = c('#dfe9f2'); for (let x = 0; x < GW; x++) g.fillRect(x, GH, 1, 1 + Math.floor(hash(x + 40) * 3)); }
+    const n = Math.round(GW * h / 260);
+    for (let i = 0; i < n; i++) {
+      const x = Math.floor(hash(i + 2100 + this.area * 50) * GW), y = GH + 5 + Math.floor(hash(i + 2200 + this.area * 50) * Math.max(1, h - 8));
+      g.fillStyle = c(i % 3 ? (sea ? '#c9b78c' : '#b98a5f') : (sea ? '#6b7296' : '#8c8478')); g.fillRect(x, y, 2, 1); g.fillRect(x, y + 1, 1 + i % 2, 1);
+    }
+    const F = { shell: ['.HHH.', 'H.H.H', 'HHHHH', '.HHH.'], bone: ['H.....H', 'HHHHHHH', 'H.....H'], gem: ['.HH.', 'HWHH', '.HH.'] }, keys = Object.keys(F);
+    for (let i = 0; i < 4 && h > 24; i++) drawRows(g, F[keys[(i + this.area) % 3]], { H: c(['#e9dcc4', '#d8c4e8', '#bfe3ff'][(i + this.area) % 3]), W: '#ffffff' }, Math.floor(hash(i + 2300 + this.area * 9) * (GW - 10)), GH + 9 + Math.floor(hash(i + 2400 + this.area * 9) * (h - 20)));
+  },
   drawTerrain(g, t) {
     const T = TERRAIN[this.areaId()], sea = isDark, C = MAP_COLORS, snow = !sea && this.season() === 'winter', blink = !RM && Math.floor(t / 400) % 2;
     const box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
     if (T.gap) {   // 水（海では深いさけめ）
-      const x = Math.round(T.gap[0] * GW), w = Math.round(T.gap[1] * GW) - x, y = sea ? 48 : 46;
-      box(sea ? '#0b1636' : C.t, x, y, w, GH - y); box(sea ? '#142450' : C.u, x, y + 5, w, GH - y - 5);
-      box(sea ? C.o : C.o, x - 1, y, 1, GH - y); box(C.o, x + w, y, 1, GH - y);
+      const x = Math.round(this.wx(T.gap[0])), w = Math.round(this.wx(T.gap[1])) - x, y = sea ? 48 : 46;
+      const deep = Math.min(26, this.down); box(sea ? '#0b1636' : C.t, x, y, w, GH - y + deep); box(sea ? '#142450' : C.u, x, y + 5, w, GH - y - 5 + deep);
+      box(C.o, x - 1, y, 1, GH - y + deep); box(C.o, x + w, y, 1, GH - y + deep); if (deep) box(C.o, x, GH + deep, w, 1);
       for (let i = 0; i < w; i += 7) box(sea ? '#24407c' : C.s, x + i + (blink ? 2 : 0), y + 2 + (i % 3), 3, 1);
     }
     this.surfaces(t).forEach(q => {
@@ -4740,13 +4789,13 @@ const Garden = {
     else {
       g.save(); g.translate(0, this.off);
       sea ? this.sea(g, t) : this.land(g, t);
-      if (this.areaId() === 'deep') { g.fillStyle = 'rgba(4,10,28,.5)'; g.fillRect(0, -this.off, GW, VH); }   // 深海は暗く
+      if (this.areaId() === 'deep') { g.fillStyle = 'rgba(4,10,28,.5)'; g.fillRect(0, -this.off, GW, VH - this.down); }   // 深海は暗く
       if (this.area === 0) {   // 育った植物は、はじまりの庭だけ
         const off = sea ? 2 : 0;   // 海の底は砂の分だけ少し下に
         this.plants.forEach(p => drawSprite(g, plantSprite(p.sp, p.c, sea, sway), p.x, p.y + off));
         this.closedList.forEach(z => drawSprite(g, plantSprite(z.sp, z.c, sea, sway), z.x, 55));
       } else this.drawProps(g);
-      if (this.game) this.drawTerrain(g, t);
+      if (this.game) { this.drawUnder(g); this.drawTerrain(g, t); }
       if (sea) this.drawBubbles(g, t);
       this.walk(t);
       const en = this.nearEntrance();
